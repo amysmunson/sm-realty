@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { signInWithEmailPassword } from "@/lib/auth";
 
 export default function UserLogin() {
   const router = useRouter();
@@ -30,11 +30,8 @@ export default function UserLogin() {
     setError("");
 
     try {
-      // Sign in with supabase auth
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: form.email,
-        password: form.password,
-      });
+      // Sign in with email + password
+      const { error: signInError } = await signInWithEmailPassword(form.email, form.password);
 
       // exit if error
       if (signInError) {

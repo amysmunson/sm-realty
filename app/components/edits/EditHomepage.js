@@ -5,16 +5,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { selectRows, insertRows, updateRows, deleteRows } from "@/lib/db";
+import { getPublicUrl, uploadFile, removeFiles } from "@/lib/storage";
+import { getSessionUserId } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 
 function getPhotoPublicUrl(fileName) {
-	if (!fileName) {
-		return null;
-	}
-
-	const { data } = supabase.storage.from("photo_bucket").getPublicUrl(fileName);
-	return data?.publicUrl || null;
+	return getPublicUrl(fileName);
 }
 
 // Build a safe storage file name for the uploaded homepage photo, using a timestamp and sanitized version of the original file name
@@ -38,15 +35,17 @@ async function cleanupHomepageDuplicates(photos, keepPhotoId) {
 	for (const photo of duplicates) {
 		// For photos linked to properties, we keep the row but set homepage to false
 		if (photo.p_id) {
-			await supabase.from("photos").update({ homepage: false }).eq("id", photo.id);
+			await updateRows("photos", { homepage: false }, {
+				where: [{ column: "id", op: "eq", value: photo.id }],
+			});
 			continue;
 		}
 
 		// For unlinked photos, we delete the row and the file from storage
-		await supabase.from("photos").delete().eq("id", photo.id);
+		await deleteRows("photos", { where: [{ column: "id", op: "eq", value: photo.id }] });
 
 		if (photo.file_name) {
-			await supabase.storage.from("photo_bucket").remove([photo.file_name]);
+			await removeFiles([photo.file_name]);
 		}
 	}
 }
@@ -64,11 +63,11 @@ export default function EditHomepage() {
 
 	// Load from the db
 	async function loadHomepagePhotos() {
-		const { data, error: photosError } = await supabase
-			.from("photos")
-			.select("id,file_name,p_id,homepage,created_at")
-			.eq("homepage", true)
-			.order("created_at", { ascending: true });
+		const { data, error: photosError } = await selectRows("photos", {
+			columns: "id,file_name,p_id,homepage,created_at",
+			where: [{ column: "homepage", op: "eq", value: true }],
+			orderBy: [{ column: "created_at", ascending: true }],
+		});
 
 		if (photosError) {
 			setError(photosError.message || "Unable to load homepage photos.");
@@ -92,22 +91,20 @@ export default function EditHomepage() {
 				return;
 			}
 
-			const {
-				data: { session },
-			} = await supabase.auth.getSession();
+			const sessionUserId = await getSessionUserId();
 
-			const effectiveUserId = userId || session?.user?.id || null;
+			const effectiveUserId = userId || sessionUserId || null;
 
 			if (!effectiveUserId) {
 				router.replace("/login");
 				return;
 			}
 
-			const { data: userRow, error: userError } = await supabase
-				.from("users")
-				.select("id,is_admin")
-				.eq("id", effectiveUserId)
-				.maybeSingle();
+			const { data: userRow, error: userError } = await selectRows("users", {
+				columns: "id,is_admin",
+				where: [{ column: "id", op: "eq", value: effectiveUserId }],
+				single: "maybe",
+			});
 
 			if (!active) {
 				return;
@@ -146,9 +143,7 @@ export default function EditHomepage() {
 		setError("");
 
 		const storageFileName = buildHomepageStorageFileName(file.name);
-		const { error: uploadError } = await supabase.storage
-			.from("photo_bucket")
-			.upload(storageFileName, file, { upsert: false });
+		const { error: uploadError } = await uploadFile(storageFileName, file);
 
 		if (uploadError) {
 			setError(uploadError.message || "Unable to upload homepage photo.");
@@ -156,29 +151,29 @@ export default function EditHomepage() {
 			return;
 		}
 
-		const { data: insertedPhoto, error: insertError } = await supabase
-			.from("photos")
-			.insert({
+		const { data: insertedPhoto, error: insertError } = await insertRows(
+			"photos",
+			{
 				file_name: storageFileName,
 				p_id: null,
 				order: 1,
 				homepage: true,
-			})
-			.select("id,file_name,p_id,homepage,created_at")
-			.single();
+			},
+			{ columns: "id,file_name,p_id,homepage,created_at", single: "one" }
+		);
 
 		if (insertError || !insertedPhoto) {
-			await supabase.storage.from("photo_bucket").remove([storageFileName]);
+			await removeFiles([storageFileName]);
 			setError(insertError?.message || "Unable to save homepage photo.");
 			setWorking(false);
 			return;
 		}
 
-		const { data: allHomepageData, error: allHomepageError } = await supabase
-			.from("photos")
-			.select("id,file_name,p_id,homepage,created_at")
-			.eq("homepage", true)
-			.order("created_at", { ascending: true });
+		const { data: allHomepageData, error: allHomepageError } = await selectRows("photos", {
+			columns: "id,file_name,p_id,homepage,created_at",
+			where: [{ column: "homepage", op: "eq", value: true }],
+			orderBy: [{ column: "created_at", ascending: true }],
+		});
 
 		if (allHomepageError) {
 			setError(allHomepageError.message || "Unable to validate homepage photos.");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { getSessionUserId } from "@/lib/auth";
 
 export default function ProfileButton({ onClick }) {
   const router = useRouter();
@@ -14,11 +14,9 @@ export default function ProfileButton({ onClick }) {
       onClick();
     }
 
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+    const sessionUserId = await getSessionUserId();
 
-    if (session?.user?.id) {
+    if (sessionUserId) {
       router.push("/profile");
       return;
     }

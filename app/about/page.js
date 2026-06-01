@@ -1,6 +1,7 @@
 // About Page
 import AgentCard from "@/app/components/AgentCard";
-import { supabase } from "@/lib/supabase";
+import { selectRows } from "@/lib/db";
+import { getPublicUrl } from "@/lib/storage";
 
 export const metadata = {
   title: "About | Shen Munson Realty",
@@ -8,7 +9,7 @@ export const metadata = {
 
 export default async function AboutPage() {
   const [{ data: agents, error: agentError }] = await Promise.all([
-    supabase.from("agents").select("*"),
+    selectRows("agents"),
   ]);
 
   if (agentError) {
@@ -25,8 +26,7 @@ export default async function AboutPage() {
       const photoSrc = user.photo_file_name;
       if (!photoSrc) return [user.id, null];
 
-      const { data } = supabase.storage.from("photo_bucket").getPublicUrl(photoSrc);
-      return [user.id, data?.publicUrl || null];
+      return [user.id, getPublicUrl(photoSrc)];
     })
   );
 

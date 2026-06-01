@@ -4,7 +4,8 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { selectRows } from "@/lib/db";
+import { signOut } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 
 
@@ -19,7 +20,7 @@ export default function ProfileClient() {
 
   // redirects to home page once logged out
   async function handleLogout() {
-    await supabase.auth.signOut();
+    await signOut();
     router.replace("/");
   }
 
@@ -48,11 +49,10 @@ export default function ProfileClient() {
       setSignedIn(true);
 
       // grab the user data for this userId
-      const { data: userRow, error: userError } = await supabase
-        .from("users")
-        .select("*")
-        .eq("id", userId)
-        .maybeSingle();
+      const { data: userRow, error: userError } = await selectRows("users", {
+        where: [{ column: "id", op: "eq", value: userId }],
+        single: "maybe",
+      });
 
       if (!active) {
         return;

@@ -7,7 +7,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
+import { selectRows } from "@/lib/db";
+import { getPublicUrl } from "@/lib/storage";
+import { getSessionUserId } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 
 // Get the first photo for a property, if it exists, from the given data
@@ -106,11 +108,9 @@ export default function DashboardClient() {
       }
 
       // Pulling their session userId as a backup in case the hook doesn't have it
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const sessionUserId = await getSessionUserId();
       // Temporarily ensuring we have a userId if the route isn't working
-      const effectiveUserId = userId || session?.user?.id || false;
+      const effectiveUserId = userId || sessionUserId || false;
 
       // If user is not signed in, redirect to login page
       if (!effectiveUserId) {
@@ -119,11 +119,11 @@ export default function DashboardClient() {
       }
 
       // Pull the users data for this user to check if they are an admin
-      const { data: userRow, error: userError } = await supabase
-        .from("users")
-        .select("id,is_admin")
-        .eq("id", effectiveUserId)
-        .maybeSingle();
+      const { data: userRow, error: userError } = await selectRows("users", {
+        columns: "id,is_admin",
+        where: [{ column: "id", op: "eq", value: effectiveUserId }],
+        single: "maybe",
+      });
 
       if (!active) {
         return;
@@ -150,8 +150,8 @@ export default function DashboardClient() {
       // Load the property data and photo data in parallel
       const [{ data: properties, error: propertyError }, { data: photos, error: photoError }] =
         await Promise.all([
-          supabase.from("properties").select("*").order("open_rental", { ascending: false }),
-          supabase.from("photos").select("*"),
+          selectRows("properties", { orderBy: [{ column: "open_rental", ascending: false }] }),
+          selectRows("photos"),
         ]);
 
       if (!active) {
@@ -174,11 +174,20 @@ export default function DashboardClient() {
       const [{ data: contactRequests, error: contactRequestError }, { data: rentalApps, error: rentalAppError }, { data: showingRequests, error: showingRequestError }, { data: availabilityRows, error: availabilityError }, { data: agents, error: agentError }] =
         await Promise.all([
           // Version that doesn't show closed requests at the bottom, will be shown in edit page
-          supabase.from("contact_reqs").select("*").is("open", true).order("created_at", { ascending: false }),
-          supabase.from("rental_apps").select("*").is("open", true).order("created_at", { ascending: false }),
-          supabase.from("showing_reqs").select("*").is("open", true).order("created_at", { ascending: false }),
-          supabase.from("availability").select("showing_id,available_date,start_time,end_time"),
-          supabase.from("agents").select("*").order("name", { ascending: true }),
+          selectRows("contact_reqs", {
+            where: [{ column: "open", op: "is", value: true }],
+            orderBy: [{ column: "created_at", ascending: false }],
+          }),
+          selectRows("rental_apps", {
+            where: [{ column: "open", op: "is", value: true }],
+            orderBy: [{ column: "created_at", ascending: false }],
+          }),
+          selectRows("showing_reqs", {
+            where: [{ column: "open", op: "is", value: true }],
+            orderBy: [{ column: "created_at", ascending: false }],
+          }),
+          selectRows("availability", { columns: "showing_id,available_date,start_time,end_time" }),
+          selectRows("agents", { orderBy: [{ column: "name", ascending: true }] }),
         ]);
 
       if (!active) {
@@ -229,8 +238,7 @@ export default function DashboardClient() {
             return [property.p_id, null];
           }
 
-          const { data } = supabase.storage.from("photo_bucket").getPublicUrl(photoSrc);
-          return [property.p_id, data?.publicUrl || null];
+          return [property.p_id, getPublicUrl(photoSrc)];
         })
       );
 

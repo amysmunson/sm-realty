@@ -5,7 +5,9 @@
 import { useEffect, useState, useRef } from "react";
 import { setComponentUnsaved } from "@/lib/unsavedClient";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { selectRows, insertRows, updateRows, deleteRows } from "@/lib/db";
+import { getPublicUrl, uploadFile, removeFiles } from "@/lib/storage";
+import { getSessionUserId } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 
 const EDITABLE_FIELDS = ["name", "email", "phone", "license", "dre_num"];
@@ -33,12 +35,7 @@ function createAgentId() {
 }
 
 function getAgentPhotoPublicUrl(fileName) {
-    if (!fileName) {
-        return null;
-    }
-
-    const { data } = supabase.storage.from("photo_bucket").getPublicUrl(fileName);
-    return data?.publicUrl || null;
+    return getPublicUrl(fileName);
 }
 
 function buildAgentStorageFileName(agentId, originalName) {
@@ -84,22 +81,20 @@ export default function EditAgentsClient() {
                 return;
             }
 
-            const {
-                data: { session },
-            } = await supabase.auth.getSession();
+            const sessionUserId = await getSessionUserId();
 
-            const effectiveUserId = userId || session?.user?.id || null;
+            const effectiveUserId = userId || sessionUserId || null;
 
             if (!effectiveUserId) {
                 router.replace("/login");
                 return;
             }
 
-            const { data: userRow, error: userError } = await supabase
-                .from("users")
-                .select("id,is_admin")
-                .eq("id", effectiveUserId)
-                .maybeSingle();
+            const { data: userRow, error: userError } = await selectRows("users", {
+                columns: "id,is_admin",
+                where: [{ column: "id", op: "eq", value: effectiveUserId }],
+                single: "maybe",
+            });
 
             if (!active) {
                 return;
@@ -112,10 +107,10 @@ export default function EditAgentsClient() {
 
             setAuthorized(true);
 
-            const { data, error: agentsError } = await supabase
-                .from("agents")
-                .select("id,name,email,phone,license,dre_num,photo_file_name")
-                .order("name", { ascending: true });
+            const { data, error: agentsError } = await selectRows("agents", {
+                columns: "id,name,email,phone,license,dre_num,photo_file_name",
+                orderBy: [{ column: "name", ascending: true }],
+            });
 
             if (!active) {
                 return;
@@ -234,9 +229,7 @@ export default function EditAgentsClient() {
         setPhotoError("");
 
         const storageFileName = buildAgentStorageFileName(photoAgent.id, photoFile.name);
-        const { error: uploadError } = await supabase.storage
-            .from("photo_bucket")
-            .upload(storageFileName, photoFile, { upsert: false });
+        const { error: uploadError } = await uploadFile(storageFileName, photoFile);
 
         if (uploadError) {
             setPhotoError(uploadError.message || "Unable to upload agent photo.");
@@ -245,20 +238,21 @@ export default function EditAgentsClient() {
         }
 
         const previousFileName = photoAgent.photo_file_name || null;
-        const { error: updateError } = await supabase
-            .from("agents")
-            .update({ photo_file_name: storageFileName })
-            .eq("id", photoAgent.id);
+        const { error: updateError } = await updateRows(
+            "agents",
+            { photo_file_name: storageFileName },
+            { where: [{ column: "id", op: "eq", value: photoAgent.id }] }
+        );
 
         if (updateError) {
-            await supabase.storage.from("photo_bucket").remove([storageFileName]);
+            await removeFiles([storageFileName]);
             setPhotoError(updateError.message || "Unable to save agent photo.");
             setPhotoWorking(false);
             return;
         }
 
         if (previousFileName && previousFileName !== storageFileName) {
-            await supabase.storage.from("photo_bucket").remove([previousFileName]);
+            await removeFiles([previousFileName]);
         }
 
         setAgents((prev) =>
@@ -285,10 +279,9 @@ export default function EditAgentsClient() {
             dre_num: toNullableText(item.dre_num),
         };
 
-        const { error: updateError } = await supabase
-            .from("agents")
-            .update(payload)
-            .eq("id", item.id);
+        const { error: updateError } = await updateRows("agents", payload, {
+            where: [{ column: "id", op: "eq", value: item.id }],
+        });
 
         if (updateError) {
             setError(updateError.message || "Unable to save agent.");
@@ -310,9 +303,9 @@ export default function EditAgentsClient() {
         setAddingRow(true);
         setError("");
 
-        const { data, error: insertError } = await supabase
-            .from("agents")
-            .insert({
+        const { data, error: insertError } = await insertRows(
+            "agents",
+            {
                 id: createAgentId(),
                 name: null,
                 email: null,
@@ -320,9 +313,9 @@ export default function EditAgentsClient() {
                 license: null,
                 dre_num: null,
                 photo_file_name: null,
-            })
-            .select("id,name,email,phone,license,dre_num,photo_file_name")
-            .single();
+            },
+            { columns: "id,name,email,phone,license,dre_num,photo_file_name", single: "one" }
+        );
 
         if (insertError || !data) {
             setError(insertError?.message || "Unable to add a new agent row.");
@@ -354,7 +347,9 @@ export default function EditAgentsClient() {
 
         const previousFileName = item.photo_file_name || null;
 
-        const { error: deleteError } = await supabase.from("agents").delete().eq("id", item.id);
+        const { error: deleteError } = await deleteRows("agents", {
+            where: [{ column: "id", op: "eq", value: item.id }],
+        });
 
         if (deleteError) {
             setError(deleteError.message || "Unable to delete agent.");
@@ -365,7 +360,7 @@ export default function EditAgentsClient() {
         // Remove photo from storage if present. If storage removal fails, report it but
         // the agent row has already been removed from the DB.
         if (previousFileName) {
-            const { error: storageError } = await supabase.storage.from("photo_bucket").remove([previousFileName]);
+            const { error: storageError } = await removeFiles([previousFileName]);
             if (storageError) {
                 setError(storageError.message || "Agent deleted but failed to remove photo from storage.");
             }

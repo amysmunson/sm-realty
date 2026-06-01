@@ -3,7 +3,7 @@
 
 "use server";
 
-import { createClient } from "@supabase/supabase-js";
+import { insertRows } from "@/lib/db";
 import { verifyTurnstileToken } from "@/lib/verifyTurnstile";
 import { sendNotificationEmail } from "@/lib/sendNotificationEmail";
 
@@ -27,15 +27,8 @@ export async function submitRentalApp(_prevState, formData) {
     message: String(formData.get("message") ?? "").trim(),
   };
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!supabaseUrl || !anonKey) {
-    throw new Error("Missing Supabase environment variables.");
-  }
-
   // Insert into database
-  const supabase = createClient(supabaseUrl, anonKey);
-  const { error } = await supabase.from("rental_apps").insert(payload);
+  const { error } = await insertRows("rental_apps", payload);
 
   if (error) {
     console.error("rental_apps insert failed:", error);

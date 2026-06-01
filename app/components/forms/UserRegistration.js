@@ -3,7 +3,7 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase"; 
+import { insertRows } from "@/lib/db";
 
 export default function UserRegistration() {
   const [form, setForm] = useState({
@@ -47,16 +47,17 @@ export default function UserRegistration() {
         return;
       }
 
-      // Push to the supabase users table with the new user data
-      const { error: userError } = await supabase
-        .from("users")
-        .insert({
+      // Push to the users table with the new user data
+      const { error: userError } = await insertRows(
+        "users",
+        {
           id: payload.userId,
           name: form.name,
           email: form.email,
           phone: form.phone,
-        })
-        .maybeSingle();
+        },
+        { single: "maybe" }
+      );
 
       if (userError) {
         setError(userError?.message || "Account created but failed to create profile.");

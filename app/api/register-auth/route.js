@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+import { signUpWithEmailPassword } from "@/lib/auth";
 
 // Sanitize text to prevent injection
 function sanitizeText(value, maxLength = 200) {
@@ -26,13 +23,6 @@ function normalizePhone(value) {
 // API route to handle user registration with validation and error handling
 export async function POST(request) {
   try {
-    if (!supabaseUrl || !supabasePublishableKey) {
-      return NextResponse.json(
-        { error: "Supabase environment variables are missing." },
-        { status: 500 }
-      );
-    }
-
     // Sanitize and normalize the form data
     const body = await request.json();
     const name = sanitizeText(body?.name, 120);
@@ -58,26 +48,18 @@ export async function POST(request) {
       );
     }
 
-    // Initialize Supabase client
-    const supabase = createClient(supabaseUrl, supabasePublishableKey);
-
     // Sign up call
-    const { data, error } = await supabase.auth.signUp({
+    const { userId, error } = await signUpWithEmailPassword({
       email,
       password,
-      options: {
-        data: {
-          name,
-          phone,
-        },
-      },
+      metadata: { name, phone },
     });
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
-    return NextResponse.json({ success: true, userId: data?.user?.id });
+    return NextResponse.json({ success: true, userId });
   } catch {
     return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
   }
