@@ -5,7 +5,8 @@
 import { useEffect, useState, useRef } from "react";
 import { setComponentUnsaved } from "@/lib/unsavedClient";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { selectRows, updateRows, deleteRows } from "@/lib/db";
+import { getSessionUserId } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 
 const EDITABLE_FIELDS = ["name", "email", "phone", "message", "open"];
@@ -63,22 +64,20 @@ export default function EditContactsClient() {
                 return;
             }
 
-            const {
-                data: { session },
-            } = await supabase.auth.getSession();
+            const sessionUserId = await getSessionUserId();
 
-            const effectiveUserId = userId || session?.user?.id || null;
+            const effectiveUserId = userId || sessionUserId || null;
 
             if (!effectiveUserId) {
                 router.replace("/login");
                 return;
             }
 
-            const { data: userRow, error: userError } = await supabase
-                .from("users")
-                .select("id,is_admin")
-                .eq("id", effectiveUserId)
-                .maybeSingle();
+            const { data: userRow, error: userError } = await selectRows("users", {
+                columns: "id,is_admin",
+                where: [{ column: "id", op: "eq", value: effectiveUserId }],
+                single: "maybe",
+            });
 
             if (!active) {
                 return;
@@ -91,11 +90,13 @@ export default function EditContactsClient() {
 
             setAuthorized(true);
 
-            const { data, error: requestsError } = await supabase
-                .from("contact_reqs")
-                .select("id,created_at,name,email,phone,message,open")
-                .order("open", { ascending: false })
-                .order("created_at", { ascending: false });
+            const { data, error: requestsError } = await selectRows("contact_reqs", {
+                columns: "id,created_at,name,email,phone,message,open",
+                orderBy: [
+                    { column: "open", ascending: false },
+                    { column: "created_at", ascending: false },
+                ],
+            });
 
             if (!active) {
                 return;
@@ -166,10 +167,9 @@ export default function EditContactsClient() {
             open: Boolean(item.open),
         };
 
-        const { error: updateError } = await supabase
-            .from("contact_reqs")
-            .update(payload)
-            .eq("id", item.id);
+        const { error: updateError } = await updateRows("contact_reqs", payload, {
+            where: [{ column: "id", op: "eq", value: item.id }],
+        });
 
         if (updateError) {
             setError(updateError.message || "Unable to save contact request.");
@@ -196,7 +196,9 @@ export default function EditContactsClient() {
         setDeletingId(item.id);
         setError("");
 
-        const { error: deleteError } = await supabase.from("contact_reqs").delete().eq("id", item.id);
+        const { error: deleteError } = await deleteRows("contact_reqs", {
+            where: [{ column: "id", op: "eq", value: item.id }],
+        });
 
         if (deleteError) {
             setError(deleteError.message || "Unable to delete contact request.");

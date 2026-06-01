@@ -5,7 +5,9 @@
 import { useEffect, useRef, useState } from "react";
 import { setComponentUnsaved } from "@/lib/unsavedClient";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { selectRows, insertRows, updateRows, deleteRows } from "@/lib/db";
+import { getPublicUrl, uploadFile, removeFiles } from "@/lib/storage";
+import { getSessionUserId } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 import {
   FEATURE_POLICY_GROUPS,
@@ -138,22 +140,20 @@ export default function EditPropertiesClient() {
         return;
       }
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const sessionUserId = await getSessionUserId();
 
-      const effectiveUserId = userId || session?.user?.id || null;
+      const effectiveUserId = userId || sessionUserId || null;
 
       if (!effectiveUserId) {
         router.replace("/login");
         return;
       }
 
-      const { data: userRow, error: userError } = await supabase
-        .from("users")
-        .select("id,is_admin")
-        .eq("id", effectiveUserId)
-        .maybeSingle();
+      const { data: userRow, error: userError } = await selectRows("users", {
+        columns: "id,is_admin",
+        where: [{ column: "id", op: "eq", value: effectiveUserId }],
+        single: "maybe",
+      });
 
       if (!active) {
         return;
@@ -171,11 +171,13 @@ export default function EditPropertiesClient() {
 
       setAuthorized(true);
 
-      const { data, error: propertiesError } = await supabase
-        .from("properties")
-        .select("p_id,address,city,zip,beds,baths,full_baths,sqft,monthly_rent,home_type,home_desc,ext_link,feature_policy_data,open_rental")
-        .order("open_rental", { ascending: false })
-        .order("address", { ascending: true });
+      const { data, error: propertiesError } = await selectRows("properties", {
+        columns: "p_id,address,city,zip,beds,baths,full_baths,sqft,monthly_rent,home_type,home_desc,ext_link,feature_policy_data,open_rental",
+        orderBy: [
+          { column: "open_rental", ascending: false },
+          { column: "address", ascending: true },
+        ],
+      });
 
       if (!active) {
         return;
@@ -385,10 +387,11 @@ export default function EditPropertiesClient() {
       )
     );
 
-    const { error: updateError } = await supabase
-      .from("properties")
-      .update({ ext_link: normalizedLinkProperty.ext_link })
-      .eq("p_id", normalizedLinkProperty.p_id);
+    const { error: updateError } = await updateRows(
+      "properties",
+      { ext_link: normalizedLinkProperty.ext_link },
+      { where: [{ column: "p_id", op: "eq", value: normalizedLinkProperty.p_id }] }
+    );
 
     if (updateError) {
       setLinkError(updateError.message || "Unable to save external link.");
@@ -421,12 +424,7 @@ export default function EditPropertiesClient() {
   }
 
   function getPhotoPublicUrl(fileName) {
-    if (!fileName) {
-      return null;
-    }
-
-    const { data } = supabase.storage.from("photo_bucket").getPublicUrl(fileName);
-    return data?.publicUrl || null;
+    return getPublicUrl(fileName);
   }
 
   // Helper if you are editing gallery photos for a row
@@ -436,12 +434,14 @@ export default function EditPropertiesClient() {
     setGalleryError("");
 
     // Pull photos for this property
-    const { data, error: photosError } = await supabase
-      .from("photos")
-      .select("id,file_name,p_id,order,homepage")
-      .eq("p_id", property.p_id)
-      .order("order", { ascending: true })
-      .order("created_at", { ascending: true });
+    const { data, error: photosError } = await selectRows("photos", {
+      columns: "id,file_name,p_id,order,homepage",
+      where: [{ column: "p_id", op: "eq", value: property.p_id }],
+      orderBy: [
+        { column: "order", ascending: true },
+        { column: "created_at", ascending: true },
+      ],
+    });
 
     if (photosError) {
       setGalleryError(photosError.message || "Unable to load gallery photos.");
@@ -499,10 +499,7 @@ export default function EditPropertiesClient() {
 
     const results = await Promise.all(
       updates.map(({ photoId, order }) =>
-        supabase
-          .from("photos")
-          .update({ order })
-          .eq("id", photoId)
+        updateRows("photos", { order }, { where: [{ column: "id", op: "eq", value: photoId }] })
       )
     );
 
@@ -556,9 +553,7 @@ export default function EditPropertiesClient() {
       const file = files[index];
       const storageFileName = buildStorageFileName(galleryProperty.p_id, file.name, index + 1);
 
-      const { error: uploadError } = await supabase.storage
-        .from("photo_bucket")
-        .upload(storageFileName, file, { upsert: false });
+      const { error: uploadError } = await uploadFile(storageFileName, file);
 
       if (uploadError) {
         setGalleryError(uploadError.message || "Unable to upload one or more photos.");
@@ -567,20 +562,20 @@ export default function EditPropertiesClient() {
 
       maxOrder += 1;
 
-      const { data: insertedPhoto, error: insertError } = await supabase
-        .from("photos")
-        .insert({
+      const { data: insertedPhoto, error: insertError } = await insertRows(
+        "photos",
+        {
           file_name: storageFileName,
           p_id: galleryProperty.p_id,
           order: maxOrder,
           homepage: false,
-        })
-        .select("id,file_name,p_id,order,homepage")
-        .single();
+        },
+        { columns: "id,file_name,p_id,order,homepage", single: "one" }
+      );
 
       if (insertError || !insertedPhoto) {
         if (storageFileName) {
-          await supabase.storage.from("photo_bucket").remove([storageFileName]);
+          await removeFiles([storageFileName]);
         }
         setGalleryError(insertError?.message || "Unable to save one or more photos to the gallery.");
         continue;
@@ -620,10 +615,9 @@ export default function EditPropertiesClient() {
     setGalleryDeletingId(photo.id);
     setGalleryError("");
 
-    const { error: deleteError } = await supabase
-      .from("photos")
-      .delete()
-      .eq("id", photo.id);
+    const { error: deleteError } = await deleteRows("photos", {
+      where: [{ column: "id", op: "eq", value: photo.id }],
+    });
 
     if (deleteError) {
       setGalleryError(deleteError.message || "Unable to delete photo.");
@@ -632,7 +626,7 @@ export default function EditPropertiesClient() {
     }
 
     if (photo.file_name) {
-      await supabase.storage.from("photo_bucket").remove([photo.file_name]);
+      await removeFiles([photo.file_name]);
     }
 
     setGalleryPhotos((prev) => prev.filter((item) => item.id !== photo.id));
@@ -669,10 +663,9 @@ export default function EditPropertiesClient() {
       open_rental: Boolean(property.open_rental),
     };
 
-    const { error: updateError } = await supabase
-      .from("properties")
-      .update(payload)
-      .eq("p_id", property.p_id);
+    const { error: updateError } = await updateRows("properties", payload, {
+      where: [{ column: "p_id", op: "eq", value: property.p_id }],
+    });
 
     if (updateError) {
       setError(updateError.message || "Unable to save property.");
@@ -694,9 +687,9 @@ export default function EditPropertiesClient() {
     setAddingRow(true);
     setError("");
 
-    const { data, error: insertError } = await supabase
-      .from("properties")
-      .insert({
+    const { data, error: insertError } = await insertRows(
+      "properties",
+      {
         address: null,
         city: null,
         zip: null,
@@ -710,9 +703,13 @@ export default function EditPropertiesClient() {
         ext_link: null,
         feature_policy_data: serializeFeaturePolicyData(getEmptyFeaturePolicyData()),
         open_rental: false,
-      })
-      .select("p_id,address,city,zip,beds,baths,full_baths,sqft,monthly_rent,home_type,home_desc,ext_link,feature_policy_data,open_rental")
-      .single();
+      },
+      {
+        columns:
+          "p_id,address,city,zip,beds,baths,full_baths,sqft,monthly_rent,home_type,home_desc,ext_link,feature_policy_data,open_rental",
+        single: "one",
+      }
+    );
 
     if (insertError || !data) {
       setError(insertError?.message || "Unable to add a new property row.");
@@ -745,10 +742,10 @@ export default function EditPropertiesClient() {
     setDeletingId(property.p_id);
     setError("");
 
-    const { data: propertyPhotos, error: photosError } = await supabase
-      .from("photos")
-      .select("id,file_name")
-      .eq("p_id", property.p_id);
+    const { data: propertyPhotos, error: photosError } = await selectRows("photos", {
+      columns: "id,file_name",
+      where: [{ column: "p_id", op: "eq", value: property.p_id }],
+    });
 
     if (photosError) {
       setError(photosError.message || "Unable to load property photos for deletion.");
@@ -761,9 +758,7 @@ export default function EditPropertiesClient() {
       .filter(Boolean);
 
     if (fileNames.length > 0) {
-      const { error: storageError } = await supabase.storage
-        .from("photo_bucket")
-        .remove(fileNames);
+      const { error: storageError } = await removeFiles(fileNames);
 
       if (storageError) {
         setError(storageError.message || "Unable to remove property photos from storage.");
@@ -772,10 +767,9 @@ export default function EditPropertiesClient() {
       }
     }
 
-    const { error: deletePhotosError } = await supabase
-      .from("photos")
-      .delete()
-      .eq("p_id", property.p_id);
+    const { error: deletePhotosError } = await deleteRows("photos", {
+      where: [{ column: "p_id", op: "eq", value: property.p_id }],
+    });
 
     if (deletePhotosError) {
       setError(deletePhotosError.message || "Unable to delete property photos.");
@@ -783,10 +777,9 @@ export default function EditPropertiesClient() {
       return;
     }
 
-    const { error: deleteError } = await supabase
-      .from("properties")
-      .delete()
-      .eq("p_id", property.p_id);
+    const { error: deleteError } = await deleteRows("properties", {
+      where: [{ column: "p_id", op: "eq", value: property.p_id }],
+    });
 
     if (deleteError) {
       setError(deleteError.message || "Unable to delete property.");
@@ -828,10 +821,9 @@ export default function EditPropertiesClient() {
       feature_policy_data: serializeFeaturePolicyData(detailsFeaturePolicyData),
     };
 
-    const { error: updateError } = await supabase
-      .from("properties")
-      .update(payload)
-      .eq("p_id", detailsProperty.p_id);
+    const { error: updateError } = await updateRows("properties", payload, {
+      where: [{ column: "p_id", op: "eq", value: detailsProperty.p_id }],
+    });
 
     if (updateError) {
       setDetailsError(updateError.message || "Unable to save features and policies.");

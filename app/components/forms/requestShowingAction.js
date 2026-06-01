@@ -3,7 +3,7 @@
 
 "use server";
 
-import { createServerSupabaseClient } from "@/lib/supabase";
+import { insertRows } from "@/lib/db";
 import { verifyTurnstileToken } from "@/lib/verifyTurnstile";
 import { sendNotificationEmail } from "@/lib/sendNotificationEmail";
 
@@ -67,22 +67,20 @@ export async function submitShowingRequest(_prevState, formData) {
     return { error: "Please choose valid date and time ranges within the next month." };
   }
 
-  // Service-role-keyed client bypasses RLS so the action can .select() the
-  // showing_id after insert and write the linked availability rows.
+  // The privileged (service-role) client bypasses RLS so the action can read
+  // back the showing_id after insert and write the linked availability rows.
   // Sending showing request and grabbing its id
-  const supabase = createServerSupabaseClient();
-
-  const { data: showingRequest, error: requestError } = await supabase
-    .from("showing_reqs")
-    .insert({
+  const { data: showingRequest, error: requestError } = await insertRows(
+    "showing_reqs",
+    {
       p_id: propertyId,
       name,
       email,
       phone,
       notes: notes || null,
-    })
-    .select("showing_id")
-    .single();
+    },
+    { columns: "showing_id", single: "one", admin: true }
+  );
 
   if (requestError) {
     console.error("showing_reqs insert failed:", requestError);
@@ -97,9 +95,9 @@ export async function submitShowingRequest(_prevState, formData) {
     end_time: endDateTime.toISOString(),
   }));
 
-  const { error: availabilityError } = await supabase
-    .from("availability")
-    .insert(availabilityRows);
+  const { error: availabilityError } = await insertRows("availability", availabilityRows, {
+    admin: true,
+  });
 
   if (availabilityError) {
     console.error("availability insert failed:", availabilityError);

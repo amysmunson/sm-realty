@@ -6,7 +6,8 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { setComponentUnsaved } from "@/lib/unsavedClient";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { selectRows, insertRows, updateRows, deleteRows } from "@/lib/db";
+import { getSessionUserId } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 
 const EDITABLE_FIELDS = ["p_id", "name", "email", "phone", "notes", "availabilityText", "open"];
@@ -174,22 +175,20 @@ export default function EditShowingsClient() {
                 return;
             }
 
-            const {
-                data: { session },
-            } = await supabase.auth.getSession();
+            const sessionUserId = await getSessionUserId();
 
-            const effectiveUserId = userId || session?.user?.id || null;
+            const effectiveUserId = userId || sessionUserId || null;
 
             if (!effectiveUserId) {
                 router.replace("/login");
                 return;
             }
 
-            const { data: userRow, error: userError } = await supabase
-                .from("users")
-                .select("id,is_admin")
-                .eq("id", effectiveUserId)
-                .maybeSingle();
+            const { data: userRow, error: userError } = await selectRows("users", {
+                columns: "id,is_admin",
+                where: [{ column: "id", op: "eq", value: effectiveUserId }],
+                single: "maybe",
+            });
 
             if (!active) {
                 return;
@@ -205,13 +204,20 @@ export default function EditShowingsClient() {
             // Reconsider ordering of showing requests and if we want to order by time/property id/open status
             const [{ data: showingsData, error: showingsError }, { data: propertiesData, error: propertiesError }, { data: availabilityData, error: availabilityError }] =
                 await Promise.all([
-                    supabase
-                        .from("showing_reqs")
-                        .select("showing_id,p_id,created_at,name,email,phone,notes,open")
-                        .order("open", { ascending: false })
-                        .order("created_at", { ascending: false }),
-                    supabase.from("properties").select("p_id,address").order("address", { ascending: true }),
-                    supabase.from("availability").select("avail_id,showing_id,available_date,start_time,end_time"),
+                    selectRows("showing_reqs", {
+                        columns: "showing_id,p_id,created_at,name,email,phone,notes,open",
+                        orderBy: [
+                            { column: "open", ascending: false },
+                            { column: "created_at", ascending: false },
+                        ],
+                    }),
+                    selectRows("properties", {
+                        columns: "p_id,address",
+                        orderBy: [{ column: "address", ascending: true }],
+                    }),
+                    selectRows("availability", {
+                        columns: "avail_id,showing_id,available_date,start_time,end_time",
+                    }),
                 ]);
 
             if (!active) {
@@ -324,10 +330,9 @@ export default function EditShowingsClient() {
             open: Boolean(item.open),
         };
 
-        const { error: updateError } = await supabase
-            .from("showing_reqs")
-            .update(payload)
-            .eq("showing_id", item.showing_id);
+        const { error: updateError } = await updateRows("showing_reqs", payload, {
+            where: [{ column: "showing_id", op: "eq", value: item.showing_id }],
+        });
 
         if (updateError) {
             setError(updateError.message || "Unable to save showing request.");
@@ -335,10 +340,9 @@ export default function EditShowingsClient() {
             return;
         }
 
-        const { error: deleteAvailabilityError } = await supabase
-            .from("availability")
-            .delete()
-            .eq("showing_id", item.showing_id);
+        const { error: deleteAvailabilityError } = await deleteRows("availability", {
+            where: [{ column: "showing_id", op: "eq", value: item.showing_id }],
+        });
 
         if (deleteAvailabilityError) {
             setError(deleteAvailabilityError.message || "Unable to update availability.");
@@ -347,9 +351,10 @@ export default function EditShowingsClient() {
         }
 
         if (parsedAvailability.rows.length > 0) {
-            const { error: insertAvailabilityError } = await supabase
-                .from("availability")
-                .insert(parsedAvailability.rows);
+            const { error: insertAvailabilityError } = await insertRows(
+                "availability",
+                parsedAvailability.rows
+            );
 
             if (insertAvailabilityError) {
                 setError(insertAvailabilityError.message || "Unable to update availability.");
@@ -403,10 +408,9 @@ export default function EditShowingsClient() {
         setDeletingId(item.showing_id);
         setError("");
 
-        const { error: deleteAvailabilityError } = await supabase
-            .from("availability")
-            .delete()
-            .eq("showing_id", item.showing_id);
+        const { error: deleteAvailabilityError } = await deleteRows("availability", {
+            where: [{ column: "showing_id", op: "eq", value: item.showing_id }],
+        });
 
         if (deleteAvailabilityError) {
             setError(deleteAvailabilityError.message || "Unable to delete availability.");
@@ -414,10 +418,9 @@ export default function EditShowingsClient() {
             return;
         }
 
-        const { error: deleteError } = await supabase
-            .from("showing_reqs")
-            .delete()
-            .eq("showing_id", item.showing_id);
+        const { error: deleteError } = await deleteRows("showing_reqs", {
+            where: [{ column: "showing_id", op: "eq", value: item.showing_id }],
+        });
 
         if (deleteError) {
             setError(deleteError.message || "Unable to delete showing request.");

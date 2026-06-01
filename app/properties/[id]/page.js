@@ -1,6 +1,7 @@
 // Page for specific listing accessed via /properties/[id]
 
-import { supabase } from "@/lib/supabase";
+import { selectRows } from "@/lib/db";
+import { getPublicUrl } from "@/lib/storage";
 import RequestShowing from "@/app/components/forms/RequestShowing";
 import RentalApp from "@/app/components/forms/RentalApp";
 import PropertyPhotos from "@/app/components/photos/PropertyPhotos";
@@ -9,11 +10,10 @@ import { getFeaturePolicyDisplaySections } from "@/app/components/PropertyFeatur
 const siteName = "Shen Munson Realty";
 
 async function getProperty(id) {
-  const { data, error } = await supabase
-    .from("properties")
-    .select("*")
-    .eq("p_id", id)
-    .single();
+  const { data, error } = await selectRows("properties", {
+    where: [{ column: "p_id", op: "eq", value: id }],
+    single: "one",
+  });
 
   if (error) {
     return null;
@@ -39,11 +39,10 @@ export default async function PropertyDetailsPage({ params }) {
   const property = await getProperty(id);
 
   // Pull photos
-  const { data: photos, error: photoError } = await supabase
-    .from("photos")
-    .select("*")
-    .eq("p_id", id)
-    .order("order", { ascending: true });
+  const { data: photos, error: photoError } = await selectRows("photos", {
+    where: [{ column: "p_id", op: "eq", value: id }],
+    orderBy: [{ column: "order", ascending: true }],
+  });
 
   if (photoError) {
     console.error(photoError.message || "Unable to load photos.");
@@ -51,12 +50,9 @@ export default async function PropertyDetailsPage({ params }) {
 
   const photoData = photos || [];
 
-  // Build a map of file_name to supabase public URL for all photos
+  // Build a map of file_name to public URL for all photos
   const photoUrls = Object.fromEntries(
-    photoData.map((photo) => {
-      const { data } = supabase.storage.from("photo_bucket").getPublicUrl(photo.file_name);
-      return [photo.file_name, data?.publicUrl || null];
-    })
+    photoData.map((photo) => [photo.file_name, getPublicUrl(photo.file_name)])
   );
 
   // Collect all valid photos with photoUrls in a single list to be used for the below

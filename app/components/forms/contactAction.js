@@ -5,23 +5,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@supabase/supabase-js";
+import { insertRows } from "@/lib/db";
 import { verifyTurnstileToken } from "@/lib/verifyTurnstile";
 import { sendNotificationEmail } from "@/lib/sendNotificationEmail";
 
 export async function submitContact(formData) {
   // Cloudflare Turnstile
   await verifyTurnstileToken(formData.get("cf-turnstile-response"));
-
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!supabaseUrl || !anonKey) {
-    throw new Error("Missing Supabase environment variables.");
-  }
-
-  // Using anon client since this is only an insert into public contact requests
-  const supabase = createClient(supabaseUrl, anonKey);
 
   const payload = {
     name: String(formData.get("name") ?? "").trim(),
@@ -30,7 +20,7 @@ export async function submitContact(formData) {
     message: String(formData.get("message") ?? "").trim(),
   };
 
-  const { error } = await supabase.from("contact_reqs").insert([payload]);
+  const { error } = await insertRows("contact_reqs", [payload]);
 
   if (error) {
     throw new Error(`Failed to submit contact request: ${error.message}`);

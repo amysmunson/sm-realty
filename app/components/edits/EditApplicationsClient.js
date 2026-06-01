@@ -6,7 +6,8 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { setComponentUnsaved } from "@/lib/unsavedClient";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { selectRows, updateRows, deleteRows } from "@/lib/db";
+import { getSessionUserId } from "@/lib/auth";
 import { useCurrentUserId } from "@/lib/useCurrentUserId";
 
 const EDITABLE_FIELDS = ["name", "email", "phone", "message", "open"];
@@ -65,22 +66,20 @@ export default function EditApplicationsClient() {
                 return;
             }
 
-            const {
-                data: { session },
-            } = await supabase.auth.getSession();
+            const sessionUserId = await getSessionUserId();
 
-            const effectiveUserId = userId || session?.user?.id || null;
+            const effectiveUserId = userId || sessionUserId || null;
 
             if (!effectiveUserId) {
                 router.replace("/login");
                 return;
             }
 
-            const { data: userRow, error: userError } = await supabase
-                .from("users")
-                .select("id,is_admin")
-                .eq("id", effectiveUserId)
-                .maybeSingle();
+            const { data: userRow, error: userError } = await selectRows("users", {
+                columns: "id,is_admin",
+                where: [{ column: "id", op: "eq", value: effectiveUserId }],
+                single: "maybe",
+            });
 
             if (!active) {
                 return;
@@ -93,11 +92,13 @@ export default function EditApplicationsClient() {
 
             setAuthorized(true);
 
-            const { data, error: applicationsError } = await supabase
-                .from("rental_apps")
-                .select("form_id,created_at,p_id,name,email,phone,message,open")
-                .order("open", { ascending: false })
-                .order("created_at", { ascending: false });
+            const { data, error: applicationsError } = await selectRows("rental_apps", {
+                columns: "form_id,created_at,p_id,name,email,phone,message,open",
+                orderBy: [
+                    { column: "open", ascending: false },
+                    { column: "created_at", ascending: false },
+                ],
+            });
 
             if (!active) {
                 return;
@@ -111,10 +112,10 @@ export default function EditApplicationsClient() {
                 setOriginalById(Object.fromEntries(loaded.map((item) => [item.form_id, normalizeApplication(item)])));
             }
 
-            const { data: propertiesData, error: propertiesError } = await supabase
-                .from("properties")
-                .select("p_id,address")
-                .order("address", { ascending: true });
+            const { data: propertiesData, error: propertiesError } = await selectRows("properties", {
+                columns: "p_id,address",
+                orderBy: [{ column: "address", ascending: true }],
+            });
 
             if (!active) {
                 return;
@@ -189,10 +190,9 @@ export default function EditApplicationsClient() {
             open: Boolean(item.open),
         };
 
-        const { error: updateError } = await supabase
-            .from("rental_apps")
-            .update(payload)
-            .eq("form_id", item.form_id);
+        const { error: updateError } = await updateRows("rental_apps", payload, {
+            where: [{ column: "form_id", op: "eq", value: item.form_id }],
+        });
 
         if (updateError) {
             setError(updateError.message || "Unable to save rental application.");
@@ -219,7 +219,9 @@ export default function EditApplicationsClient() {
         setDeletingId(item.form_id);
         setError("");
 
-        const { error: deleteError } = await supabase.from("rental_apps").delete().eq("form_id", item.form_id);
+        const { error: deleteError } = await deleteRows("rental_apps", {
+            where: [{ column: "form_id", op: "eq", value: item.form_id }],
+        });
 
         if (deleteError) {
             setError(deleteError.message || "Unable to delete rental application.");

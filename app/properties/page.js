@@ -1,6 +1,7 @@
 // Page to display all listings
 import PropertyCard from "@/app/components/PropertyCard";
-import { supabase } from "@/lib/supabase";
+import { selectRows } from "@/lib/db";
+import { getPublicUrl } from "@/lib/storage";
 
 export const metadata = {
   title: "Properties | Shen Munson Realty",
@@ -40,8 +41,8 @@ export default async function Properties() {
   // fetch property and photo data
   const [{ data: properties, error: propertyError }, { data: photos, error: photoError }] =
     await Promise.all([
-      supabase.from("properties").select("*").filter("open_rental", "eq", true),
-      supabase.from("photos").select("*"),
+      selectRows("properties", { where: [{ column: "open_rental", op: "eq", value: true }] }),
+      selectRows("photos"),
     ]);
 
   if (propertyError) {
@@ -64,8 +65,7 @@ export default async function Properties() {
       const photoSrc = firstPhotoByProperty[property.p_id];
       if (!photoSrc) return [property.p_id, null];
 
-      const { data } = supabase.storage.from("photo_bucket").getPublicUrl(photoSrc);
-      return [property.p_id, data?.publicUrl || null];
+      return [property.p_id, getPublicUrl(photoSrc)];
     })
   );
 

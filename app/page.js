@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { supabase } from '@/lib/supabase'
+import { selectRows, getPrimaryAndHomepagePhotos } from "@/lib/db";
+import { getPublicUrl } from "@/lib/storage";
 
 
 // Revalidate daily
@@ -17,10 +18,9 @@ export const metadata = {
 
 export default async function Home() {
   // grab subabase data for properties and photos
-  const { data: property_data, error: property_error } = await supabase
-    .from('properties')
-    .select('*')
-    .filter("open_rental", "eq", true);
+  const { data: property_data, error: property_error } = await selectRows("properties", {
+    where: [{ column: "open_rental", op: "eq", value: true }],
+  });
 
   if (property_error) {
     console.error(property_error)
@@ -29,13 +29,8 @@ export default async function Home() {
   // extract property ids
   const propertyIds = property_data.map(p => p.p_id).join(',');
 
-  const { data: photoData, error: photoError } = await supabase
-    .from('photos')
-    .select('*')
-    // Pulls property page photos with order=1 and homepage photos
-    .or(
-      `and(p_id.in.(${propertyIds}),order.eq.1), homepage.eq.true`
-    );
+  // Pulls property page photos with order=1 and homepage photos
+  const { data: photoData, error: photoError } = await getPrimaryAndHomepagePhotos(propertyIds);
 
   if (photoError) {
     console.error(photoError)
@@ -55,8 +50,7 @@ export default async function Home() {
       return "/placeholder_home_image2.jpg";
     }
 
-    const { data } = supabase.storage.from("photo_bucket").getPublicUrl(firstHomepageFile);
-    return data?.publicUrl || "/placeholder_home_image2.jpg";
+    return getPublicUrl(firstHomepageFile) || "/placeholder_home_image2.jpg";
   })();
 
 
@@ -90,8 +84,7 @@ export default async function Home() {
       const photoSrc = firstPhotoByProperty.get(property.p_id);
       if (!photoSrc) return [property.p_id, null];
 
-      const { data } = supabase.storage.from("photo_bucket").getPublicUrl(photoSrc.file_name);
-      return [property.p_id, data?.publicUrl || null];
+      return [property.p_id, getPublicUrl(photoSrc.file_name)];
     })
   );
 
