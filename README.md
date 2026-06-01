@@ -66,7 +66,13 @@ This is a code repository for the Shen Munson Realty website. The public site pr
 |       |-- edits/                 Admin edit tables and modals
 |       `-- utils/                 Shared header, footer, and menu pieces
 |-- lib/
-|   |-- supabase.js                Supabase client helpers
+|   |-- db.js                      Provider-agnostic database access
+|   |-- storage.js                 Provider-agnostic file storage
+|   |-- auth.js                    Provider-agnostic authentication
+|   |-- providers/
+|   |   `-- supabase/client.js     Supabase SDK adapter (only SDK importer)
+|   |-- useCurrentUserId.js        Hook for the signed-in user id
+|   |-- unsavedClient.js           Unsaved-changes navigation guard
 |   |-- verifyTurnstile.js         Turnstile verification helper
 |   `-- sendNotificationEmail.js   Resend email helper
 |-- public/                        Static assets and images
@@ -78,14 +84,15 @@ This is a code repository for the Shen Munson Realty website. The public site pr
 
 This app uses the Next.js App Router with server components, client components, server actions, and route handlers.
 
-Supabase is the database and backing store for application data, auth, and admin edits. Public forms insert to the database through the anon client, while admin operations use a server-role Supabase client with elevated privileges and run via server actions or protected API routes to enforce access control and validation.
+Supabase is the database and backing store for application data, auth, and admin edits. All access goes through the provider-agnostic helpers in `lib/` (`db`, `storage`, `auth`) rather than the Supabase SDK directly, so the backend can be swapped by reimplementing those wrappers. Public forms insert through the default (anon) client, while admin operations opt into a service-role client with elevated privileges and run via server actions or protected API routes to enforce access control and validation.
 
 - `app/page.js` renders the landing page.
 - `app/*/page.js` renders the relevant public or admin page.
 - Shared styles are in `app/styles.css` and base global colors are in `app/globals.css`.
 - `app/components/forms/*Action.js` files handle form submission on the server.
 - `app/api/register-auth/route.js` handles registration through an API route.
-- `lib/supabase.js` creates the client used by the app and a server-only client for privileged database access.
+- `lib/db.js`, `lib/storage.js`, and `lib/auth.js` are provider-agnostic wrappers for database, file storage, and authentication. Application code only calls these, never a backend SDK directly.
+- `lib/providers/supabase/client.js` is the single adapter that talks to the Supabase SDK. Swapping backends means reimplementing the `lib/` wrappers (and this adapter) — no page, component, or action needs to change.
 - `lib/verifyTurnstile.js` verifies Cloudflare Turnstile tokens server-side.
 - `lib/sendNotificationEmail.js` sends best-effort notification email through Resend.
 
@@ -156,7 +163,6 @@ npm run lint
 - [ ] Proper Dark Mode
 - [ ] MLS Listings
 <!-- Gallery could be thumbnails instead to save on Cached Egress -->
-<!-- Modularize the supabase calls more -->
 <!-- Sign Up Confirmation email disabled temporarily -->
 <!-- Consider email authentication for login only for admin -->
 <!-- Issue with login email, not allowing proper magiclink in deployment. Will fix -->

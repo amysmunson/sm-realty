@@ -1,8 +1,21 @@
 # Integrations
 
+## Data, Storage, and Auth Layer
+
+Application code accesses the backend only through provider-agnostic wrappers, so
+the provider below can be swapped without touching pages, components, or actions:
+
+- `lib/db.js` — database reads and writes.
+- `lib/storage.js` — file storage (image uploads and public URLs).
+- `lib/auth.js` — authentication (session, sign-in, sign-out, sign-up).
+
+`lib/providers/supabase/client.js` is the single adapter that implements these
+against Supabase; it is the only module that imports the Supabase SDK. To move to
+a different backend, reimplement the wrappers above and this adapter.
+
 ## Supabase
 
-Supabase is the app's main backend.
+Supabase is the current backend behind the data/storage/auth layer.
 
 Used for:
 
@@ -13,9 +26,9 @@ Used for:
 
 Implementation notes:
 
-- `lib/supabase.js` exports the browser client.
-- `createServerSupabaseClient()` uses the service key for privileged server-side access.
-- The app stores public data such as properties, photos, contact requests, rental applications, showing requests, availability, agents, and users in Supabase tables.
+- `lib/providers/supabase/client.js` creates the clients: a default (publishable/anon key) client, and a service-role client for privileged server-side access.
+- Privileged server workflows opt into the service-role client by passing `{ admin: true }` to the `lib/db` helpers.
+- The app stores public data such as properties, photos, contact requests, rental applications, showing requests, availability, agents, and users in Supabase tables, and images in the `photo_bucket` storage bucket.
 
 ## Vercel
 
