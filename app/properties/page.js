@@ -78,7 +78,7 @@ export default async function Properties() {
 
         <div className="container mx-auto px-4 mb-40 justify-center text-center">
           {propertyData.length === 0 ? (
-            <p className="text-center text-gray-500">No properties currently available.</p>
+            <p className="text-center text-gray-500 dark:text-gray-400">No properties currently available.</p>
           ) :
             <div className="grid grid-cols-1 gap-4 mb-20">
               {propertyData.map((property) => (

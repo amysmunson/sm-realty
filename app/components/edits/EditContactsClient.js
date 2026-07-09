@@ -218,7 +218,7 @@ export default function EditContactsClient() {
     if (userLoading || loading) {
         return (
             <div className="container mx-auto px-4 py-10 text-center">
-                <p className="text-sm text-gray-600">Loading contact requests...</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Loading contact requests...</p>
             </div>
         );
     }
@@ -240,7 +240,7 @@ export default function EditContactsClient() {
             <div className="overflow-x-auto">
                 <table className="table-edit">
                     <thead>
-                        <tr className="bg-gray-100">
+                        <tr className="bg-gray-100 dark:bg-gray-800">
                             <th className="text-edit-table">Submitted</th>
                             <th className="text-edit-table">Name</th>
                             <th className="text-edit-table">Email</th>
@@ -255,7 +255,7 @@ export default function EditContactsClient() {
                             const rowDirty = isRowDirty(item);
 
                             return (
-                                <tr key={item.id} className={item.open ? "" : "bg-gray-100"}>
+                                <tr key={item.id} className={item.open ? "" : "bg-gray-100 dark:bg-gray-800"}>
                                     <td className="text-edit-table">{formatTimestamp(item.created_at)}</td>
                                     <td className="text-edit-table">
                                         <input

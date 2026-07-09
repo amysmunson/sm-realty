@@ -15,7 +15,7 @@ export default function RentalApp({ propertyId, propertyAddress }) {
     return (
       <div className="card-form">
         <h2 className="heading-form">Success</h2>
-        <p className="mb-4 text-sm text-gray-700">
+        <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">
           Your interest has been submitted. We will contact you soon.
         </p>
       </div>

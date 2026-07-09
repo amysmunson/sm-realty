@@ -440,7 +440,7 @@ export default function EditShowingsClient() {
     if (userLoading || loading) {
         return (
             <div className="container mx-auto px-4 py-10 text-center">
-                <p className="text-sm text-gray-600">Loading showing requests and availability...</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Loading showing requests and availability...</p>
             </div>
         );
     }
@@ -460,9 +460,9 @@ export default function EditShowingsClient() {
             ) : null}
 
             <div className="overflow-x-auto">
-                <table className="min-w-full border-collapse border border-gray-300 text-sm">
+                <table className="min-w-full border-collapse border border-gray-300 dark:border-gray-700 text-sm">
                     <thead>
-                        <tr className="bg-gray-100">
+                        <tr className="bg-gray-100 dark:bg-gray-800">
                             <th className="text-edit-table w-28">Submitted</th>
                             <th className="text-edit-table w-40">Property</th>
                             <th className="text-edit-table min-w-40">Name</th>
@@ -479,7 +479,7 @@ export default function EditShowingsClient() {
                             const rowDirty = isRowDirty(item);
 
                             return (
-                                <tr key={item.showing_id} className={item.open ? "" : "bg-gray-100"}>
+                                <tr key={item.showing_id} className={item.open ? "" : "bg-gray-100 dark:bg-gray-800"}>
                                     <td className="text-edit-table">{formatTimestamp(item.created_at)}</td>
                                     <td className="text-edit-table">
                                         <select
@@ -487,7 +487,7 @@ export default function EditShowingsClient() {
                                             onChange={(event) => updateField(item.showing_id, "p_id", event.target.value)}
                                             className="w-full input-table"
                                         >
-                                            <option className="text-gray-500" value=""></option>
+                                            <option className="text-gray-500 dark:text-gray-400" value=""></option>
                                             {propertyOptions.map((option) => (
                                                 <option key={option.value} value={option.value}>
                                                     {option.label}

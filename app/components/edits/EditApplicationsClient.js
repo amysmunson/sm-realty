@@ -241,7 +241,7 @@ export default function EditApplicationsClient() {
     if (userLoading || loading) {
         return (
             <div className="container mx-auto px-4 py-10 text-center">
-                <p className="text-sm text-gray-600">Loading rental applications...</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Loading rental applications...</p>
             </div>
         );
     }
@@ -261,9 +261,9 @@ export default function EditApplicationsClient() {
             ) : null}
 
             <div className="overflow-x-auto">
-                <table className="min-w-full border-collapse border border-gray-300 text-sm">
+                <table className="min-w-full border-collapse border border-gray-300 dark:border-gray-700 text-sm">
                     <thead>
-                        <tr className="bg-gray-100">
+                        <tr className="bg-gray-100 dark:bg-gray-800">
                             <th className="text-edit-table">Submitted</th>
                             <th className="text-edit-table">Property</th>
                             <th className="text-edit-table">Name</th>
@@ -279,7 +279,7 @@ export default function EditApplicationsClient() {
                             const rowDirty = isRowDirty(item);
 
                             return (
-                                <tr key={item.form_id} className={item.open ? "" : "bg-gray-100"}>
+                                <tr key={item.form_id} className={item.open ? "" : "bg-gray-100 dark:bg-gray-800"}>
                                     <td className="text-edit-table">{formatTimestamp(item.created_at)}</td>
                                     <td className="text-edit-table">
                                         <select
@@ -287,7 +287,7 @@ export default function EditApplicationsClient() {
                                             onChange={(event) => updateField(item.form_id, "p_id", event.target.value)}
                                             className="w-full input-table"
                                         >
-                                            <option className="text-gray-500" value=""></option>
+                                            <option className="text-gray-500 dark:text-gray-400" value=""></option>
                                             {propertyOptions.map((option) => (
                                                 <option key={option.value} value={option.value}>
                                                     {option.label}

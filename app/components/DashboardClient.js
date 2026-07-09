@@ -34,7 +34,7 @@ function permissionsError() {
   return (
     <div className="container mx-auto px-4 py-20 text-center">
       <div className="mb-10">
-        <h1 className="justify-center text-center text-black text-4xl font-bold">Dashboard</h1>
+        <h1 className="justify-center text-center text-black dark:text-white text-4xl font-bold">Dashboard</h1>
       </div>
       <p className="pb-10">You do not have permission to view this page.</p>
     </div>
@@ -263,9 +263,9 @@ export default function DashboardClient() {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
         <div className="mb-10">
-          <h1 className="justify-center text-center text-black text-4xl font-bold">Dashboard</h1>
+          <h1 className="justify-center text-center text-black dark:text-white text-4xl font-bold">Dashboard</h1>
         </div>
-        <p className="text-sm text-gray-600">Loading dashboard...</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">Loading dashboard...</p>
       </div>
     );
   }
@@ -305,11 +305,11 @@ export default function DashboardClient() {
         </div>
 
         <section className="card-intro">
-          <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-blue-200/60 blur-2xl" />
-          <div className="pointer-events-none absolute -left-12 bottom-0 h-36 w-36 rounded-full bg-cyan-200/50 blur-2xl" />
+          <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-blue-200/60 dark:bg-blue-900/30 blur-2xl" />
+          <div className="pointer-events-none absolute -left-12 bottom-0 h-36 w-36 rounded-full bg-cyan-200/50 dark:bg-cyan-900/30 blur-2xl" />
 
           <div className="relative p-6 sm:p-8">
-            <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
               This page displays the relevant property, contact request, showing request, and agent information in a centralized location. 
               The navigation buttons below allow you to jump to the relevant section on this page.
               To view closed contact requests, change the homepage image, or make any edits to the data displayed, click the Edit button. You can also
@@ -352,7 +352,7 @@ export default function DashboardClient() {
 
           <table className="table-dashboard">
             <thead>
-              <tr className="bg-gray-100">
+              <tr className="bg-gray-100 dark:bg-gray-800">
                 <th className="text-table">Address</th>
                 <th className="text-table">City</th>
                 <th className="text-table">Beds</th>
@@ -368,7 +368,7 @@ export default function DashboardClient() {
             <tbody>
               {propertyData?.map((property) => {
                 return (
-                  <tr key={property.p_id} className={property.open_rental === false ? "bg-gray-100" : ""}>
+                  <tr key={property.p_id} className={property.open_rental === false ? "bg-gray-100 dark:bg-gray-800" : ""}>
                     <td className="text-table">{property.address || "—"}</td>
                     <td className="text-table">{property.city || "—"}</td>
                     <td className="text-table">{property.beds || "—"}</td>
@@ -386,7 +386,7 @@ export default function DashboardClient() {
                             </svg>
                           </div>
                         </a>)
-                        : (<a className="text-gray-500 cursor-default" aria-disabled="true">
+                        : (<a className="text-gray-500 dark:text-gray-400 cursor-default" aria-disabled="true">
                           —
                         </a>)}
                     </td>
@@ -423,7 +423,7 @@ export default function DashboardClient() {
           {contactRequests && contactRequests.length > 0 ? (
             <table className="table-dashboard">
               <thead>
-                <tr className="bg-gray-100">
+                <tr className="bg-gray-100 dark:bg-gray-800">
                   <th className="text-table w-52">Submitted</th>
                   <th className="text-table">Name</th>
                   <th className="text-table">Email</th>
@@ -434,7 +434,7 @@ export default function DashboardClient() {
               <tbody>
                 {contactRequests?.map((request) => {
                   return (
-                    <tr key={request.id} className={request.open === false ? "bg-gray-100" : ""}>
+                    <tr key={request.id} className={request.open === false ? "bg-gray-100 dark:bg-gray-800" : ""}>
                       <td className="text-table">{formatTimestamp(request.created_at)}</td>
                       <td className="text-table">{request.name || "—"}</td>
                       <td className="text-table">{request.email || "—"}</td>
@@ -446,7 +446,7 @@ export default function DashboardClient() {
               </tbody>
             </table>
           ) : (
-            <p className="text-gray-600">No open contact requests at this time. See all existing contact requests <Link href="/edit#contacts" className="text-blue-500 hover:text-blue-700">here</Link>.</p>
+            <p className="text-gray-600 dark:text-gray-400">No open contact requests at this time. See all existing contact requests <Link href="/edit#contacts" className="text-blue-500 hover:text-blue-700">here</Link>.</p>
           )}
 
         </div>
@@ -467,7 +467,7 @@ export default function DashboardClient() {
           {rentalApps && rentalApps.length > 0 ? (
             <table className="table-dashboard">
               <thead>
-                <tr className="bg-gray-100">
+                <tr className="bg-gray-100 dark:bg-gray-800">
                   <th className="text-table w-52">Submitted</th>
                   <th className="text-table">Property</th>
                   <th className="text-table">Name</th>
@@ -479,7 +479,7 @@ export default function DashboardClient() {
               <tbody>
                 {rentalApps?.map((application) => {
                   return (
-                    <tr key={application.form_id} className={application.open === false ? "bg-gray-100" : ""}>
+                    <tr key={application.form_id} className={application.open === false ? "bg-gray-100 dark:bg-gray-800" : ""}>
                       <td className="text-table">{formatTimestamp(application.created_at)}</td>
                       <td className="text-table">{getPropertyName(application.p_id, propertyData) || "—"}</td>
                       <td className="text-table">{application.name || "—"}</td>
@@ -492,7 +492,7 @@ export default function DashboardClient() {
               </tbody>
             </table>
           ) : (
-            <p className="text-gray-600">No open rental applications at this time. See all existing applications <Link href="/edit#applications" className="text-blue-500 hover:text-blue-700">here</Link>.</p>
+            <p className="text-gray-600 dark:text-gray-400">No open rental applications at this time. See all existing applications <Link href="/edit#applications" className="text-blue-500 hover:text-blue-700">here</Link>.</p>
           )}
 
         </div>
@@ -513,7 +513,7 @@ export default function DashboardClient() {
           {showingRequests && showingRequests.length > 0 ? (
             <table className="table-dashboard">
               <thead>
-                <tr className="bg-gray-100">
+                <tr className="bg-gray-100 dark:bg-gray-800">
                   <th className="text-table w-52">Submitted</th>
                   <th className="text-table w-44">Property</th>
                   <th className="text-table w-44">Name</th>
@@ -526,7 +526,7 @@ export default function DashboardClient() {
               <tbody>
                 {showingRequests?.map((request) => {
                   return (
-                    <tr key={request.showing_id} className={request.open === false ? "bg-gray-100" : ""}>
+                    <tr key={request.showing_id} className={request.open === false ? "bg-gray-100 dark:bg-gray-800" : ""}>
                       <td className="text-table">{formatTimestamp(request.created_at)}</td>
                       <td className="text-table">{propertyIdToAddress[request.p_id] || "—"}</td>
                       <td className="text-table">{request.name || "—"}</td>
@@ -542,7 +542,7 @@ export default function DashboardClient() {
               </tbody>
             </table>
           ) : (
-            <p className="text-gray-600">No open showing requests at this time. See all existing showing requests <Link href="/edit#showings" className="text-blue-500 hover:text-blue-700">here</Link>.</p>
+            <p className="text-gray-600 dark:text-gray-400">No open showing requests at this time. See all existing showing requests <Link href="/edit#showings" className="text-blue-500 hover:text-blue-700">here</Link>.</p>
           )}
 
         </div>
@@ -563,7 +563,7 @@ export default function DashboardClient() {
 
           <table className="table-dashboard">
             <thead>
-              <tr className="bg-gray-100">
+              <tr className="bg-gray-100 dark:bg-gray-800">
                 <th className="text-table">Name</th>
                 <th className="text-table">Email</th>
                 <th className="text-table">Phone</th>

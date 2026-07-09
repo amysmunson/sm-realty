@@ -181,7 +181,7 @@ export default function PropertyGalleryModal({ photos = [], address }) {
                             </div>
 
                             {visibleCount < photos.length ? (
-                                <div ref={loadMoreSentinelRef} className="py-6 text-center text-sm text-gray-500">
+                                <div ref={loadMoreSentinelRef} className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
                                     Loading more photos...
                                 </div>
                             ) : null}

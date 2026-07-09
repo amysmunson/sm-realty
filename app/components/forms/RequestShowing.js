@@ -109,7 +109,7 @@ export default function RequestShowing({ propertyId, propertyAddress }) {
         return (
             <div className="card-form">
                 <h2 className="heading-form">Success</h2>
-                <p className="mb-4 text-sm text-gray-700">
+                <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">
                     Your showing request has been submitted. We will contact you soon.
                 </p>
                 <button
@@ -137,7 +137,7 @@ export default function RequestShowing({ propertyId, propertyAddress }) {
                 aria-controls="request-showing-form"
             >
                 <h2 className="heading-form mb-0">Request a Showing</h2>
-                <span className="rounded-md p-1.5 text-sm font-medium text-slate-600">
+                <span className="rounded-md p-1.5 text-sm font-medium text-slate-600 dark:text-slate-400">
                     {isExpanded ?
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14" />

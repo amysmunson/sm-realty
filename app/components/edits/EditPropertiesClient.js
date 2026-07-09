@@ -863,7 +863,7 @@ export default function EditPropertiesClient() {
   if (userLoading || loading) {
     return (
       <div className="container mx-auto px-4 py-10 text-center">
-        <p className="text-sm text-gray-600">Loading properties...</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">Loading properties...</p>
       </div>
     );
   }
@@ -901,9 +901,9 @@ export default function EditPropertiesClient() {
       ) : null }
 
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse border border-gray-300 text-sm">
+        <table className="min-w-full border-collapse border border-gray-300 dark:border-gray-700 text-sm">
           <thead>
-            <tr className="bg-gray-100">
+            <tr className="bg-gray-100 dark:bg-gray-800">
               <th className="text-edit-table">Address</th>
               <th className="text-edit-table">City</th>
               <th className="text-edit-table">ZIP</th>
@@ -920,7 +920,7 @@ export default function EditPropertiesClient() {
           </thead>
           <tbody>
             {properties.map((property) => (
-              <tr key={property.p_id} className={property.open_rental ? "" : "bg-gray-100"}>
+              <tr key={property.p_id} className={property.open_rental ? "" : "bg-gray-100 dark:bg-gray-800"}>
                 {(() => {
                   const rowDirty = isRowDirty(property);
                   return (
@@ -1107,13 +1107,13 @@ export default function EditPropertiesClient() {
           onClick={closeDetailsEditor}
         >
           <div
-            className="max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-lg bg-white shadow-2xl"
+            className="max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-lg bg-white dark:bg-gray-900 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4">
               <div>
                 <h2 className="heading-modal">Features and Policies</h2>
-                <p className="text-sm text-gray-600">{detailsProperty.address}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{detailsProperty.address}</p>
               </div>
               <button
                 type="button"
@@ -1132,8 +1132,8 @@ export default function EditPropertiesClient() {
               ) : null }
 
               <div className="card-modal-section">
-                <h3 className="text-base font-semibold text-slate-900">Features</h3>
-                <p className="my-1 text-sm text-slate-600">Add each bullet as its own line item. No formatting needed.</p>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Features</h3>
+                <p className="my-1 text-sm text-slate-600 dark:text-slate-400">Add each bullet as its own line item. No formatting needed.</p>
                 <div className="grid gap-4 md:grid-cols-3">
                   <label className="block">
                     <span className="label-form">Beds</span>
@@ -1167,11 +1167,11 @@ export default function EditPropertiesClient() {
                   {FEATURE_POLICY_GROUPS.features.map((group) => (
                     <div key={group.key} className="card-modal-subsection">
                       <div className="mb-3 flex items-center justify-between gap-3">
-                        <h4 className="font-medium text-slate-900">{group.label}</h4>
+                        <h4 className="font-medium text-slate-900 dark:text-slate-100">{group.label}</h4>
                       </div>
                       <div className="space-y-2">
                         {/* {getFeaturePolicyItems(detailsProperty, group.key).length === 0 ? (
-                          <p className="text-sm text-slate-500">No bullets yet.</p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">No bullets yet.</p>
                         ) : null} */}
                         {detailsFeaturePolicyData[group.key].map((item, index) => (
                           <div key={`${group.key}-${index}`} className="flex gap-2">
@@ -1206,17 +1206,17 @@ export default function EditPropertiesClient() {
               </div>
 
               <div className="card-modal-section">
-                <h3 className="text-base font-semibold text-slate-900">Policies</h3>
-                <p className="mt-1 text-sm text-slate-600">Use short bullets so the listing reads cleanly.</p>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">Policies</h3>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Use short bullets so the listing reads cleanly.</p>
                 <div className="mt-4 space-y-4">
                   {FEATURE_POLICY_GROUPS.policies.map((group) => (
                     <div key={group.key} className="card-modal-subsection">
                       <div className="mb-3 flex items-center justify-between gap-3">
-                        <h4 className="font-medium text-slate-900">{group.label}</h4>
+                        <h4 className="font-medium text-slate-900 dark:text-slate-100">{group.label}</h4>
                       </div>
                       <div className="space-y-2">
                         {/* {getFeaturePolicyItems(detailsProperty, group.key).length === 0 ? (
-                          <p className="text-sm text-slate-500">No bullets yet.</p>
+                          <p className="text-sm text-slate-500 dark:text-slate-400">No bullets yet.</p>
                         ) : null} */}
                         {detailsFeaturePolicyData[group.key].map((item, index) => (
                           <div key={`${group.key}-${index}`} className="flex gap-2">
@@ -1251,7 +1251,7 @@ export default function EditPropertiesClient() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4">
+            <div className="flex items-center justify-end gap-3 border-t border-gray-200 dark:border-gray-700 px-5 py-4">
               <button
                 type="button"
                 onClick={closeDetailsEditor}
@@ -1278,13 +1278,13 @@ export default function EditPropertiesClient() {
           onClick={closeExtLinkEditor}
         >
           <div
-            className="max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-lg bg-white shadow-2xl"
+            className="max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-lg bg-white dark:bg-gray-900 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4">
               <div>
                 <h2 className="heading-modal">External Link</h2>
-                <p className="text-sm text-gray-600">{linkProperty.address}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{linkProperty.address}</p>
               </div>
               <button
                 type="button"
@@ -1316,7 +1316,7 @@ export default function EditPropertiesClient() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4">
+            <div className="flex items-center justify-end gap-3 border-t border-gray-200 dark:border-gray-700 px-5 py-4">
               <button
                 type="button"
                 onClick={closeExtLinkEditor}
@@ -1343,13 +1343,13 @@ export default function EditPropertiesClient() {
           onClick={closeGalleryEditor}
         >
           <div
-            className="max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-lg bg-white shadow-2xl"
+            className="max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-lg bg-white dark:bg-gray-900 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+            <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4">
               <div>
                 <h2 className="heading-modal">Edit Photo Gallery</h2>
-                <p className="text-sm text-gray-600">{galleryProperty.address}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{galleryProperty.address}</p>
               </div>
               <button
                 type="button"
@@ -1397,11 +1397,11 @@ export default function EditPropertiesClient() {
               </div>
 
               {galleryLoading ? (
-                <p className="text-sm text-gray-600">Loading gallery photos...</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Loading gallery photos...</p>
               ) : null}
 
               {!galleryLoading && galleryPhotos.length === 0 ? (
-                <p className="text-sm text-gray-600">No photos found for this listing yet.</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">No photos found for this listing yet.</p>
               ) : null}
 
               {!galleryLoading && galleryPhotos.length > 0 ? (
@@ -1423,12 +1423,12 @@ export default function EditPropertiesClient() {
                           className="h-40 w-full rounded object-cover"
                         />
                       ) : (
-                        <div className="flex h-40 w-full items-center justify-center rounded bg-gray-200 text-sm text-gray-500">
+                        <div className="flex h-40 w-full items-center justify-center rounded bg-gray-200 dark:bg-gray-700 text-sm text-gray-500 dark:text-gray-400">
                           Preview unavailable
                         </div>
                       )}
 
-                      <p className="mt-2 truncate text-xs text-gray-500">{formatPhotoNameForDisplay(photo.file_name)}</p>
+                      <p className="mt-2 truncate text-xs text-gray-500 dark:text-gray-400">{formatPhotoNameForDisplay(photo.file_name)}</p>
 
                       <div className="mt-3 flex justify-between gap-2">
                         <div className="flex gap-2">
@@ -1474,7 +1474,7 @@ export default function EditPropertiesClient() {
               ) : null}
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4">
+            <div className="flex items-center justify-end gap-3 border-t border-gray-200 dark:border-gray-700 px-5 py-4">
               <button
                 type="button"
                 onClick={closeGalleryEditor}
