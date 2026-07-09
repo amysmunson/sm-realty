@@ -111,8 +111,8 @@ export default async function Home() {
         <div className="container mx-auto px-4 pb-12 justify-center text-center">
           <section className="relative mx-4 mb-12 overflow-hidden rounded-3xl px-6 py-16">
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute -right-20 top-10 h-56 w-56 rounded-full bg-blue-200/30 blur-3xl" />
-              <div className="absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-slate-200/50 blur-3xl" />
+              <div className="absolute -right-20 top-10 h-56 w-56 rounded-full bg-blue-200/30 dark:bg-blue-900/30 blur-3xl" />
+              <div className="absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-slate-200/50 dark:bg-slate-700/30 blur-3xl" />
             </div>
 
             <div className="relative mx-auto grid min-h-[70vh] max-w-6xl gap-10 lg:grid-cols-2 lg:items-center">
@@ -122,7 +122,7 @@ export default async function Home() {
               </div>
 
               <div className="rounded-3xl p-6 sm:p-8 lg:p-10">
-                <p className="text-pretty text-base leading-8 text-gray-700 sm:text-lg sm:leading-9">
+                <p className="text-pretty text-base leading-8 text-gray-700 dark:text-gray-300 sm:text-lg sm:leading-9">
                   Based in Sillicon Valley, Shen Munson Realty is a real estate brokerage serving buyers,
                   sellers, landlords, tenants, and property owners throughout the South Bay. Led by a licensed
                   broker with nearly 30 years of local experience and market expertise, Shen Munson Realty
@@ -153,10 +153,10 @@ export default async function Home() {
                       <Link
                         href={`/properties/${property.p_id}`}
                         key={property.p_id}
-                        className="flex flex-col items-center overflow-hidden gap-4 bg-white border-gray-200 border b rounded-lg shadow-md hover:bg-gray-100 transition cursor-pointer"
+                        className="flex flex-col items-center overflow-hidden gap-4 bg-card border-(--card-border) border b rounded-lg shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
                       >
                         {/* Property Image or Icon depending on if the property has any photos */}
-                        <div className="flex items-center justify-center relative w-full aspect-4/3 bg-gray-300">
+                        <div className="flex items-center justify-center relative w-full aspect-4/3 bg-gray-300 dark:bg-gray-700">
                           {photoUrls[property.p_id] ? (
                             <Image
                               src={photoUrls[property.p_id]}
@@ -174,7 +174,7 @@ export default async function Home() {
                               viewBox="0 0 24 24"
                               strokeWidth={1.5}
                               stroke="currentColor"
-                              className="w-1/2 h-1/2 text-zinc-500"
+                              className="w-1/2 h-1/2 text-zinc-500 dark:text-zinc-400"
                             >
                               <path strokeLinecap="round" strokeLinejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                             </svg>
@@ -185,7 +185,7 @@ export default async function Home() {
                         {/* Address */}
                         <div className='text-center p-4 pb-8'>
                           <div className="font-semibold">{property.address}</div>
-                          <div className="text-sm text-gray-600">{property.city}, CA</div>
+                          <div className="text-sm text-gray-600 dark:text-gray-400">{property.city}, CA</div>
                         </div>
                       </Link>
                     );

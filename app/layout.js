@@ -29,9 +29,24 @@ export const metadata = {
   },
 };
 
+// Runs before paint so the resolved theme class is present immediately —
+// avoids a flash of the wrong theme's colors on load.
+const themeInitScript = `(function () {
+  try {
+    var stored = localStorage.getItem("theme");
+    var theme = stored === "light" || stored === "dark"
+      ? stored
+      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.classList.add("theme-" + theme);
+  } catch (e) {}
+})();`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`h-full ${lato.variable}`}>
+    <html lang="en" className={`h-full ${lato.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={"h-full min-h-screen flex flex-col font-sans"}>
         <SiteHeader />
         {/* Grow to keep footer at the bottom */}

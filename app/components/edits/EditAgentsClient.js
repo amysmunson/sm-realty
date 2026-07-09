@@ -378,7 +378,7 @@ export default function EditAgentsClient() {
     if (userLoading || loading) {
         return (
             <div className="container mx-auto px-4 py-10 text-center">
-                <p className="text-sm text-gray-600">Loading agents...</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Loading agents...</p>
             </div>
         );
     }
@@ -416,9 +416,9 @@ export default function EditAgentsClient() {
             </div>
 
             <div className="overflow-x-auto">
-                <table className="min-w-full border-collapse border border-gray-300 text-sm">
+                <table className="min-w-full border-collapse border border-gray-300 dark:border-gray-700 text-sm">
                     <thead>
-                        <tr className="bg-gray-100">
+                        <tr className="bg-gray-100 dark:bg-gray-800">
                             <th className="text-edit-table">Name</th>
                             <th className="text-edit-table">Email</th>
                             <th className="text-edit-table">Phone</th>
@@ -526,13 +526,13 @@ export default function EditAgentsClient() {
                     onClick={closePhotoModal}
                 >
                     <div
-                        className="max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-lg bg-white shadow-2xl"
+                        className="max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-lg bg-white dark:bg-gray-900 shadow-2xl"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+                        <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-5 py-4">
                             <div>
                                 <h2 className="heading-modal">Agent Photo</h2>
-                                <p className="text-sm text-gray-600">{photoAgent.name || "Unnamed agent"}</p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">{photoAgent.name || "Unnamed agent"}</p>
                             </div>
                             <button type="button" onClick={closePhotoModal} className="btn-close">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
@@ -548,7 +548,7 @@ export default function EditAgentsClient() {
 
                             <div className="card-modal-section space-y-4">
                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                                    <div className="flex h-56 w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 sm:w-56">
+                                    <div className="flex h-56 w-full items-center justify-center overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 sm:w-56">
                                         {photoPreviewUrl || photoAgent.photo_file_name ? (
                                             <img
                                                 src={photoPreviewUrl || getAgentPhotoPublicUrl(photoAgent.photo_file_name)}
@@ -556,7 +556,7 @@ export default function EditAgentsClient() {
                                                 className="h-full w-full object-cover"
                                             />
                                         ) : (
-                                            <div className="flex h-full w-full items-center justify-center text-sm text-slate-500">
+                                            <div className="flex h-full w-full items-center justify-center text-sm text-slate-500 dark:text-slate-400">
                                                 No photo selected
                                             </div>
                                         )}
@@ -564,8 +564,8 @@ export default function EditAgentsClient() {
 
                                     <div className="flex-1 space-y-4">
                                         <div>
-                                            <p className="text-sm font-medium text-slate-900">Upload Agent Photo</p>
-                                            <p className="mt-1 text-sm text-slate-600">
+                                            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Upload Agent Photo</p>
+                                            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                                                 Uploading a new photo replaces the existing one.
                                             </p>
                                         </div>
@@ -590,7 +590,7 @@ export default function EditAgentsClient() {
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-5 py-4">
+                        <div className="flex items-center justify-end gap-3 border-t border-gray-200 dark:border-gray-700 px-5 py-4">
                             <button type="button" onClick={closePhotoModal} className="btn-secondary-blue py-1 px-2">
                                 Cancel
                             </button>

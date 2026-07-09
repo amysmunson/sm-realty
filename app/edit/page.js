@@ -14,15 +14,15 @@ export const metadata = {
 
 export default function EditPage() {
 	return (
-		<div className="min-h-screen bg-linear-to-b from-slate-100 via-white to-slate-50 pb-16">
+		<div className="min-h-screen bg-linear-to-b from-slate-100 via-white to-slate-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 pb-16">
 			<main className="mx-auto w-full max-w-375 px-4 pt-20 sm:px-6 lg:px-8">
 				<h1 className="heading-page">Edit Dashboard</h1>
 				<section className="card-intro">
-					<div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-blue-200/60 blur-2xl" />
-					<div className="pointer-events-none absolute -left-12 bottom-0 h-36 w-36 rounded-full bg-cyan-200/50 blur-2xl" />
+					<div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-blue-200/60 dark:bg-blue-900/30 blur-2xl" />
+					<div className="pointer-events-none absolute -left-12 bottom-0 h-36 w-36 rounded-full bg-cyan-200/50 dark:bg-cyan-900/30 blur-2xl" />
 
 					<div className="relative p-6 sm:p-8">
-						<p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+						<p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
 							Update all tables in one place. Each section saves independently, so you can safely make changes across
 							multiple sections and save when you are ready.
 						</p>

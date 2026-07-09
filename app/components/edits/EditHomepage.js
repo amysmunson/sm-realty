@@ -194,7 +194,7 @@ export default function EditHomepage() {
 	if (userLoading || loading) {
 		return (
 			<div className="container mx-auto px-4 py-10 text-center">
-				<p className="text-sm text-gray-600">Loading homepage photos...</p>
+				<p className="text-sm text-gray-600 dark:text-gray-400">Loading homepage photos...</p>
 			</div>
 		);
 	}
@@ -250,7 +250,7 @@ export default function EditHomepage() {
 			<div className="overflow-x-auto">
 				<table className="table-edit">
 					<thead>
-						<tr className="bg-gray-100">
+						<tr className="bg-gray-100 dark:bg-gray-800">
 							<th className="text-edit-table">Preview</th>
 							<th className="text-edit-table">Source</th>
 							<th className="text-edit-table">File</th>
@@ -259,13 +259,13 @@ export default function EditHomepage() {
 					<tbody>
 						{homepagePhotos.length === 0 ? (
 							<tr>
-								<td colSpan={4} className="border border-gray-300 p-3 text-center text-gray-600">
+								<td colSpan={4} className="border border-gray-300 dark:border-gray-700 p-3 text-center text-gray-600 dark:text-gray-400">
 									No homepage photos found.
 								</td>
 							</tr>
 						) : (
 							homepagePhotos.map((photo, index) => (
-								<tr key={photo.id} className={index === 0 ? "" : "bg-gray-100"}>
+								<tr key={photo.id} className={index === 0 ? "" : "bg-gray-100 dark:bg-gray-800"}>
 									<td className="text-edit-table">
 										{photo.publicUrl ? (
 											<img
@@ -274,7 +274,7 @@ export default function EditHomepage() {
 												className="h-24 w-32 rounded object-cover"
 											/>
 										) : (
-											<div className="flex h-24 w-32 items-center justify-center rounded bg-gray-200 text-xs text-gray-600">
+											<div className="flex h-24 w-32 items-center justify-center rounded bg-gray-200 dark:bg-gray-700 text-xs text-gray-600 dark:text-gray-400">
 												No preview
 											</div>
 										)}
@@ -282,7 +282,7 @@ export default function EditHomepage() {
 									<td className="text-edit-table">
 										{photo.p_id ? `Property ${photo.p_id}` : "Homepage Upload"}
 									</td>
-									<td className="text-edit-table text-xs text-gray-600">{photo.file_name || "-"}</td>
+									<td className="text-edit-table text-xs text-gray-600 dark:text-gray-400">{photo.file_name || "-"}</td>
 								</tr>
 							))
 						)}

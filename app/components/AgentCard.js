@@ -3,9 +3,9 @@ import Image from "next/image";
 export default function AgentCard({ id, agent, photoSrc }) {
   return (
     <div
-      className="flex items-center overflow-hidden gap-4 p-4 bg-white"
+      className="flex items-center overflow-hidden gap-4 p-4 bg-card"
     >
-      <div className="flex-none flex items-center justify-center relative aspect-4/4 h-40 sm:h-40 md:h-60 overflow-hidden bg-gray-300">
+      <div className="flex-none flex items-center justify-center relative aspect-4/4 h-40 sm:h-40 md:h-60 overflow-hidden bg-gray-300 dark:bg-gray-700">
         {photoSrc ? (
           <Image
             src={photoSrc}
@@ -23,7 +23,7 @@ export default function AgentCard({ id, agent, photoSrc }) {
             viewBox="0 0 24 24"
             strokeWidth={1.5}
             stroke="currentColor"
-            className="w-1/2 h-1/2 text-zinc-500"
+            className="w-1/2 h-1/2 text-zinc-500 dark:text-zinc-400"
           >
             <path
               strokeLinecap="round"

@@ -126,7 +126,7 @@ export default function UserLogin() {
         // This step has been temporarily disabled in deployment, and so this page will not currently be reached
         // This step has been temporarily disabled in deployment, and so this page will not currently be reached
         <div className="space-y-4">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-gray-700 dark:text-gray-300">
             Click the sign-in link we sent to your email to finish logging in.
           </p>
           <button

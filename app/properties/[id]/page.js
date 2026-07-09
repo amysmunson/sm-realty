@@ -80,7 +80,7 @@ export default async function PropertyDetailsPage({ params }) {
     }
 
     return (
-      <ul className="list-disc space-y-2 pl-5 text-gray-700">
+      <ul className="list-disc space-y-2 pl-5 text-gray-700 dark:text-gray-300">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -97,7 +97,7 @@ export default async function PropertyDetailsPage({ params }) {
       {/* Display Property Info */}
       <div className="relative w-full max-w-360 mx-auto mb-4 px-2 md:px-4">
         <h1 className="heading-page">{property.address}</h1>
-        <p className="text-gray-700 text-center text-lg">{property.city}, CA {property.zip}</p>
+        <p className="text-gray-700 dark:text-gray-300 text-center text-lg">{property.city}, CA {property.zip}</p>
       </div>
       {/* Make this left column of the grid smaller */}
       <div className="w-full max-w-360 mx-auto px-2 md:px-3 grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -109,38 +109,38 @@ export default async function PropertyDetailsPage({ params }) {
 
               {/* Need lines between each row */}
 
-              <div className="grid grid-cols-2 md:grid-cols-6 divide-x divide-gray-200 border-y border-gray-200 py-4 gap-4 items-center">
+              <div className="grid grid-cols-2 md:grid-cols-6 divide-x divide-gray-200 dark:divide-gray-700 border-y border-gray-200 dark:border-gray-700 py-4 gap-4 items-center">
                 <div className="px-4 text-center">
-                    <div className="text-xl font-semibold text-gray-900">
+                    <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                       ${property.monthly_rent?.toLocaleString()}
                     </div>
-                    <div className="text-xs uppercase tracking-wide text-gray-500">/month</div>
+                    <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">/month</div>
                 </div>
                 <div className="px-4 text-center">
-                  <div className="text-xl font-semibold text-gray-900">{property.beds || "—"}</div>
-                  <div className="text-xs uppercase tracking-wide text-gray-500">Beds</div>
+                  <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">{property.beds || "—"}</div>
+                  <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Beds</div>
                 </div>
                 <div className="px-4 text-center">
-                  <div className="text-xl font-semibold text-gray-900">{property.baths || "—"}</div>
-                  <div className="text-xs uppercase tracking-wide text-gray-500">Baths</div>
+                  <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">{property.baths || "—"}</div>
+                  <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Baths</div>
                 </div>
                 <div className="px-4 text-center">
-                  <div className="text-xl font-semibold text-gray-900">
+                  <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                     {property.sqft?.toLocaleString() || "—"}
                   </div>
-                  <div className="text-xs uppercase tracking-wide text-gray-500">Sq Ft</div>
+                  <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Sq Ft</div>
                 </div>
                 <div className="px-4 text-center col-span-2">
-                  <div className="text-xl font-semibold text-gray-900">{property.home_type || "—"}</div>
-                  <div className="text-xs uppercase tracking-wide text-gray-500">Type</div>
+                  <div className="text-xl font-semibold text-gray-900 dark:text-gray-100">{property.home_type || "—"}</div>
+                  <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Type</div>
                 </div>
               </div>
             </div>
             <h2 className="font-bold text-lg mb-2">Property Description</h2>
             { property.home_desc ? (
-              <p className="text-gray-700 mb-2 whitespace-pre-line">{property.home_desc}</p>
+              <p className="text-gray-700 dark:text-gray-300 mb-2 whitespace-pre-line">{property.home_desc}</p>
             ) : (
-              <p className="text-gray-400 mb-2 text-sm">No description provided.</p>
+              <p className="text-gray-400 dark:text-gray-500 mb-2 text-sm">No description provided.</p>
             )}
             <h2 className="font-bold text-lg mb-2">Features and Policies</h2>
             {fullSections.length > 0 ? (
@@ -148,13 +148,13 @@ export default async function PropertyDetailsPage({ params }) {
               {fullSections.map((section) => (
                 <section key={section.title}>
                   {renderBulletList(section.items) ? (
-                    <h3 className="font-semibold text-gray-900 mb-2 text-md">{section.title}</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2 text-md">{section.title}</h3>
                   ) : null}
                   {renderBulletList(section.items) || null}
                 </section>
               ))}
             </div>) : (
-              <p className="text-gray-400 mb-2 text-sm">No additional features or policies listed.</p>
+              <p className="text-gray-400 dark:text-gray-500 mb-2 text-sm">No additional features or policies listed.</p>
             )}
           </div>
         </div>

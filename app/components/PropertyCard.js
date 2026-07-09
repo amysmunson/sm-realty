@@ -6,9 +6,9 @@ export default function PropertyCard({ property, photoUrl }) {
     // set height
     <Link
       href={`/properties/${property.p_id}`}
-      className="flex items-center h-45 md:h-50 overflow-hidden gap-4 p-4 lg:pl-0 bg-white border-gray-200 border b rounded-lg shadow-md hover:bg-gray-100 transition cursor-pointer"
+      className="flex items-center h-45 md:h-50 overflow-hidden gap-4 p-4 lg:pl-0 bg-card border-(--card-border) border b rounded-lg shadow-md hover:bg-gray-100 dark:hover:bg-gray-800 transition cursor-pointer"
     >
-      <div className="flex-none flex items-center justify-center relative aspect-4/3 h-32 sm:h-40 lg:h-60 rounded-md lg:rounded-l-lg lg:rounded-r-md overflow-hidden bg-gray-300">
+      <div className="flex-none flex items-center justify-center relative aspect-4/3 h-32 sm:h-40 lg:h-60 rounded-md lg:rounded-l-lg lg:rounded-r-md overflow-hidden bg-gray-300 dark:bg-gray-700">
         {photoUrl ? (
           <Image
             src={photoUrl}
@@ -26,7 +26,7 @@ export default function PropertyCard({ property, photoUrl }) {
             viewBox="0 0 24 24"
             strokeWidth={1.5}
             stroke="currentColor"
-            className="w-1/2 h-1/2 text-zinc-500"
+            className="w-1/2 h-1/2 text-zinc-500 dark:text-zinc-400"
           >
             <path
               strokeLinecap="round"

@@ -99,7 +99,7 @@ export default function ProfileClient() {
             <h1 className="heading-page">Profile</h1>
           </div>
           <div className="profile-body-container">
-            <p className="text-sm text-gray-600">Loading profile...</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Loading profile...</p>
           </div>
         </main>
         <div className="flex-1" />
@@ -129,7 +129,7 @@ export default function ProfileClient() {
               </div>
             ) : (
               <div className="flex flex-col items-center gap-6">
-                <p className="text-sm text-gray-700">You are not logged in.</p>
+                <p className="text-sm text-gray-700 dark:text-gray-300">You are not logged in.</p>
                 <button
                   type="button"
                   onClick={() => router.push("/login")}

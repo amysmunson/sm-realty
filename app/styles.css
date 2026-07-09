@@ -23,18 +23,10 @@
     bg-white border-2 border-blue-950 text-blue-950
     hover:bg-blue-950 hover:text-white transition
     focus-visible:outline-blue-950
-    active:scale-95 active:bg-blue-950 active:text-white;
-  }
-    /* Dark mode support */
-  @media (prefers-color-scheme: dark) {
-    .btn-secondary-blue {
-      @apply bg-gray-900 border-2 border-blue-800 text-blue-800
-      hover:bg-blue-900 hover:text-white;
-    }
-  }
-  html.theme-dark .btn-secondary-blue {
-    @apply bg-gray-900 border-2 border-blue-800 text-blue-800
-    hover:bg-blue-900 hover:text-white;
+    active:scale-95 active:bg-blue-950 active:text-white
+    dark:bg-gray-900 dark:border-blue-800 dark:text-blue-800
+    dark:hover:bg-blue-900 dark:hover:text-white
+    dark:active:bg-blue-900 dark:active:text-white;
   }
 
   .btn-secondary-gray {
@@ -42,7 +34,9 @@
     bg-gray-100 text-gray-800
     hover:bg-blue-950 hover:text-white transition
     focus-visible:outline-gray-800 focus-visible:outline-2
-    active:scale-95 active:bg-blue-950 active:text-white;
+    active:scale-95 active:bg-blue-950 active:text-white
+    dark:bg-gray-800 dark:text-gray-200
+    dark:hover:bg-blue-900 dark:active:bg-blue-900;
   }
 
 
@@ -52,8 +46,8 @@
 
    /* Close button for modals (X) */
   .btn-close {
-    @apply px-3 py-1 cursor-pointer 
-    text-sm text-gray-700;
+    @apply px-3 py-1 cursor-pointer
+    text-sm text-gray-700 dark:text-gray-300;
   }
 
   /* Small blue + Add Entry buttons for edit page */
@@ -64,53 +58,61 @@
 
   /* Button style for editing buttons (e.g. open modal) */
   .btn-edit {
-    @apply flex justify-center px-1 py-1 rounded 
+    @apply flex justify-center px-1 py-1 rounded
     border border-blue-950 text-blue-950
     hover:bg-blue-950 hover:text-white transition
-    disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-blue-950 disabled:cursor-default;
+    disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-blue-950 disabled:cursor-default
+    dark:border-blue-800 dark:text-blue-800
+    dark:hover:bg-blue-900 dark:hover:text-white
+    dark:disabled:hover:text-blue-800;
   }
-  
+
   /* Save icon button on edit page */
   .btn-save {
     @apply flex justify-center px-1 py-1 rounded cursor-pointer
-    bg-blue-950 text-white 
-    hover:bg-blue-900 transition 
+    bg-blue-950 text-white
+    hover:bg-blue-900 transition
     focus-visible:bg-blue-900
-    active:bg-blue-900 
-    disabled:bg-gray-400 disabled:cursor-default disabled:hover:bg-gray-400 disabled:active:bg-gray-400;
+    active:bg-blue-900
+    disabled:bg-gray-400 disabled:cursor-default disabled:hover:bg-gray-400 disabled:active:bg-gray-400
+    dark:disabled:bg-gray-700;
   }
 
   /* Delete icon button */
   .btn-delete {
-    @apply flex justify-center px-1 py-1 rounded 
-    border border-blue-950 text-blue-950 
-    hover:bg-red-800 hover:border-red-800 hover:text-white transition;
+    @apply flex justify-center px-1 py-1 rounded
+    border border-blue-950 text-blue-950
+    hover:bg-red-800 hover:border-red-800 hover:text-white transition
+    dark:border-blue-800 dark:text-blue-800;
   }
 
   /* Secondary delete icon button, gray instead of blue outline */
   .btn-secondary-delete {
-    @apply px-2 py-2 rounded-md cursor-pointer 
-    border border-slate-300 shadow-sm 
-    bg-white text-sm text-slate-700 
+    @apply px-2 py-2 rounded-md cursor-pointer
+    border border-slate-300 shadow-sm
+    bg-white text-sm text-slate-700
     hover:bg-red-800 hover:border-red-800 hover:text-white transition
     focus-visible:outline-blue-900 focus-visible:outline-1
-    disabled:opacity-50 disabled:hover:bg-white disabled:hover:border-slate-300 disabled:hover:text-slate-700 disabled:cursor-default;
+    disabled:opacity-50 disabled:hover:bg-white disabled:hover:border-slate-300 disabled:hover:text-slate-700 disabled:cursor-default
+    dark:border-slate-700 dark:bg-gray-900 dark:text-slate-300
+    dark:disabled:hover:bg-gray-900 dark:disabled:hover:border-slate-700 dark:disabled:hover:text-slate-300;
   }
-  
+
   /* Photo delete button. Red version */
   .btn-photo-delete {
-    @apply rounded border border-red-800 px-2 py-1 
+    @apply rounded border border-red-800 px-2 py-1
     text-xs text-red-800
     hover:bg-red-800 hover:text-white transition
     disabled:opacity-50;
   }
-  
+
   /* Photo arrow buttons (up/down ordering in gallery). */
   .btn-photo-arrow {
-    @apply px-2 py-1 rounded  
-    text-xs text-gray-700 
-    border border-gray-300 
-    disabled:opacity-50;
+    @apply px-2 py-1 rounded
+    text-xs text-gray-700
+    border border-gray-300
+    disabled:opacity-50
+    dark:text-gray-300 dark:border-gray-600;
   }
 
 
@@ -125,15 +127,18 @@
     @apply w-full px-3 py-2 rounded-md
     border border-slate-300 bg-white text-slate-900
     outline-none transition
-    focus:border-blue-950 focus:ring-2 focus:ring-blue-100;
+    focus:border-blue-950 focus:ring-2 focus:ring-blue-100
+    dark:border-slate-700 dark:bg-gray-900 dark:text-slate-100
+    dark:focus:border-blue-800 dark:focus:ring-blue-950;
   }
 
   /* Link/text add bullet/form field button */
   .input-add {
     @apply px-1 py-1 rounded cursor-pointer
-    text-sm font-medium text-blue-950 
-    hover:text-blue-800 
+    text-sm font-medium text-blue-950
+    hover:text-blue-800
     focus:outline-1 focus:outline-blue-900
+    dark:text-blue-800 dark:hover:text-blue-600;
   }
 
 
@@ -166,13 +171,14 @@
   /* White gradient card for forms */
   .card-form {
     @apply p-6 rounded-xl shadow-md
-    border border-slate-200 bg-linear-to-br from-white to-slate-50;
+    border border-(--card-border) bg-linear-to-br from-card to-slate-50
+    dark:to-gray-900 dark:from-card;
   }
 
   /* Centered narrow white card for auth forms/pages */
   .card-auth {
     @apply max-w-md mx-auto text-left my-6
-    border border-gray-200 rounded-lg p-6 bg-white shadow-sm;
+    border border-(--card-border) rounded-lg p-6 bg-card shadow-sm;
   }
 
   /* Height calculation so the form takes up the whole screen. Subtracting room for header */
@@ -194,27 +200,31 @@
 
   /* Success banner (green)) */
   .banner-success {
-    @apply px-4 py-2 rounded-sm 
-    text-sm text-green-800 bg-green-100;
+    @apply px-4 py-2 rounded-sm
+    text-sm text-green-800 bg-green-100
+    dark:text-green-200 dark:bg-green-900;
   }
 
   /* Warning banner (yellow) */
   .banner-warning {
-    @apply px-4 py-2 rounded-sm 
-    text-sm text-yellow-800 bg-yellow-100;
+    @apply px-4 py-2 rounded-sm
+    text-sm text-yellow-800 bg-yellow-100
+    dark:text-yellow-200 dark:bg-yellow-900;
   }
 
   /* Error banner (red) */
   .banner-error {
-    @apply px-4 py-2 rounded-sm 
-    text-sm text-red-800 bg-red-100;
+    @apply px-4 py-2 rounded-sm
+    text-sm text-red-800 bg-red-100
+    dark:text-red-200 dark:bg-red-900;
   }
 
   /* Info banner (blue) */
   .banner-info {
-    @apply flex flex-1 min-w-0 px-3 py-3 items-center rounded-lg 
-    border border-blue-100 bg-blue-50 
-    text-xs leading-relaxed text-blue-900;
+    @apply flex flex-1 min-w-0 px-3 py-3 items-center rounded-lg
+    border border-blue-100 bg-blue-50
+    text-xs leading-relaxed text-blue-900
+    dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200;
   }
 
 
@@ -224,16 +234,16 @@
 
   /* Big centered page title (h1) */
   .heading-page {
-    @apply justify-center text-center text-4xl font-bold text-black;
+    @apply justify-center text-center text-4xl font-bold text-black dark:text-white;
   }
 
   .subheading-page {
-    @apply text-2xl font-bold lg:text-4xl text-gray-900;
+    @apply text-2xl font-bold lg:text-4xl text-gray-900 dark:text-gray-100;
   }
 
   /* Dashboard and Edit page section heading (h2). */
   .heading-dashboard-section {
-    @apply justify-center text-center m-4 text-2xl font-bold text-black;
+    @apply justify-center text-center m-4 text-2xl font-bold text-black dark:text-white;
   }
 
   /* Class for link headings */
@@ -250,21 +260,25 @@
   /* Edit page section wrapper (one per section). */
   .card-edit-table {
     @apply mb-8 scroll-mt-24 p-2 sm:p-4 rounded-xl
-    border border-slate-200 bg-white shadow-sm;
+    border border-(--card-border) bg-white shadow-sm
+    dark:bg-background;
   }
 
   /* Edit dashboard intro card. */
   .card-intro {
-    @apply relative my-10 overflow-hidden rounded-2xl 
-    border border-slate-200 bg-white shadow-sm;
+    @apply relative my-10 overflow-hidden rounded-2xl
+    border border-(--card-border) bg-white shadow-sm
+    dark:bg-background;
   }
 
   /* Intro card navigation pill buttons. */
   .btn-nav-pill {
     @apply rounded-full border px-3 py-1.5
-    border-blue-950 bg-white 
-    text-xs font-semibold text-blue-950 
-    hover:bg-blue-950 hover:text-white transition;
+    border-blue-950 bg-white
+    text-xs font-semibold text-blue-950
+    hover:bg-blue-950 hover:text-white transition
+    dark:bg-gray-900 dark:border-blue-800 dark:text-blue-800
+    dark:hover:bg-blue-900 dark:hover:text-white;
   }
 
   /* Dashboard Tables */
@@ -273,24 +287,24 @@
   }
 
   .table-dashboard {
-    @apply table-auto md:table-fixed w-full my-4 mx-auto 
-    border-collapse border border-gray-300;
+    @apply table-auto md:table-fixed w-full my-4 mx-auto
+    border-collapse border border-gray-300 dark:border-gray-700;
   }
 
   .text-table {
-    @apply border border-gray-300 p-1 overflow-auto;
+    @apply border border-gray-300 p-1 overflow-auto dark:border-gray-700;
   }
 
   /* Edit Dashboard Table-Specific Values */
   .table-edit {
     min-width: 100%;
-    @apply w-full text-sm 
-    border-collapse border border-gray-300;
+    @apply w-full text-sm
+    border-collapse border border-gray-300 dark:border-gray-700;
   }
 
   .text-edit-table {
     @apply p-2 overflow-auto
-    border border-gray-300;
+    border border-gray-300 dark:border-gray-700;
   }
 
 
@@ -300,25 +314,27 @@
   
   /* Modal heading. */
   .heading-modal {
-    @apply text-xl font-semibold text-gray-900;
+    @apply text-xl font-semibold text-gray-900 dark:text-gray-100;
   }
 
   /* Section block inside a modal */
   .card-modal-section {
-    @apply p-4 rounded-xl 
-    border border-slate-200;
+    @apply p-4 rounded-xl
+    border border-slate-200 dark:border-slate-700;
   }
 
   /* Individual card inside a modal section. */
   .card-modal-subsection {
-    @apply p-4 rounded-lg 
-    border border-slate-200 bg-white shadow-sm;
+    @apply p-4 rounded-lg
+    border border-slate-200 bg-white shadow-sm
+    dark:border-slate-700 dark:bg-gray-900;
   }
 
   /* Gallery editor photo card. */
   .card-photo {
-    @apply p-3 rounded-lg 
-    border border-gray-200 shadow-sm;
+    @apply p-3 rounded-lg
+    border border-gray-200 shadow-sm
+    dark:border-gray-700;
   }
 
 
@@ -413,8 +429,8 @@
   /* White card that holds the gallery modal contents */
   .gallery-card {
     @apply mx-auto flex max-h-[86vh] w-full max-w-5xl flex-col
-    overflow-hidden rounded cursor-auto 
-    bg-white;
+    overflow-hidden rounded cursor-auto
+    bg-white dark:bg-gray-900;
   }
 
   /* Modal title bar (address heading + close button) */
@@ -430,8 +446,8 @@
   /* Individual photo tile button
      content-visibility / contain-intrinsic-size set with inline style */
   .gallery-tile {
-    @apply relative aspect-4/3 overflow-hidden rounded cursor-pointer 
-    bg-gray-100
+    @apply relative aspect-4/3 overflow-hidden rounded cursor-pointer
+    bg-gray-100 dark:bg-gray-800
     focus:outline-none focus:ring-2 focus:ring-blue-500;
   }
 
@@ -447,8 +463,8 @@
 
   /* The inline icon for each service card. */
   .about-icon {
-    @apply w-12 h-12 mb-4 
-    text-blue-950;
+    @apply w-12 h-12 mb-4
+    text-blue-950 dark:text-blue-900;
   }
 
   /* Service card heading (h3) */
@@ -458,7 +474,7 @@
 
   /* Service card description */
   .about-card-text {
-    @apply text-sm text-gray-600;
+    @apply text-sm text-gray-600 dark:text-gray-400;
   }
 
 

@@ -16,8 +16,8 @@ export default function PropertyPhotos({ photos = [], address }) {
     // Display placeholder if no photos
     if (photos.length === 0) {
         return (
-            <div className="photo-main w-full mx-auto bg-gray-200 mb-6 flex items-center justify-center">
-                <span className="text-gray-500">No photos available.</span>
+            <div className="photo-main w-full mx-auto bg-gray-200 dark:bg-gray-800 mb-6 flex items-center justify-center">
+                <span className="text-gray-500 dark:text-gray-400">No photos available.</span>
             </div>
         );
     }
