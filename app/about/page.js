@@ -35,7 +35,7 @@ export default async function AboutPage() {
       <div className="relative w-full mb-10 p-4 pt-20">
         <h1 className="heading-page">About</h1>
       </div>
-      <div className="px-16 container mx-auto justify-center text-center mb-10">
+      <div className="px-4 md:px-16 container mx-auto justify-center text-center mb-10">
         <p className="indent-8 text-left leading-10">
           Based in Sillicon Valley, Shen Munson Realty is a real estate
           brokerage serving buyers, sellers, landlords, tenants, and property owners throughout the South Bay.
