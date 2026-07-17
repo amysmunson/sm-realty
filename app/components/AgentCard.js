@@ -37,11 +37,13 @@ export default function AgentCard({ id, agent, photoSrc }) {
       <div aria-label="Agent Information" className="flex-1 min-w-0 flex items-center h-full">
         <div className="w-full text-left"> 
           <div className="text-lg font-semibold">{agent.name}</div>
-          <div className="text-sm pb-4">{agent.license}</div>
+          <div className="text-sm">{agent.license}</div>
+          <div className="text-sm pb-4">Shen Munson Realty</div>
           {/* format as phone number */}
           <div className="text-sm">{agent.phone ? agent.phone.replace(/(\d{3})(\d{3})(\d{4})/, "($1)$2-$3") : ""}</div>
           <div className="text-sm">{agent.email || ""}</div>
           <div className="text-sm">DRE #{agent.dre_num || ""}</div>
+          <div className="text-sm">Saratoga, CA</div>
         </div>
       </div>
     </div>
