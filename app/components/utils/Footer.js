@@ -39,6 +39,14 @@ export default function Footer() {
                         </a>
                     </div>
                 </div>
+                <div className="">
+                    <div className="flex gap-2 mb-3 font-bold text-lg">
+                        Shen Munson Realty
+                    </div>
+                    <div className="flex gap-2 mb-5">
+                        01255451
+                    </div>
+                </div>
             </div>
         </footer>
     )
